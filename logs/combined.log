@@ -1,0 +1,45 @@
+2026-05-12 10:43:49 [info]: PostgreSQL connected via Prisma
+2026-05-12 10:43:49 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-12 10:43:49 [info]: 📡 Active ERP: NONE
+2026-05-12 10:43:49 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-12 10:43:49 [info]: 🏪 Vendor Portal: http://localhost:5174
+2026-05-12 11:27:51 [info]: PostgreSQL connected via Prisma
+2026-05-12 11:27:51 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-12 11:27:51 [info]: 📡 Active ERP: NONE
+2026-05-12 11:27:51 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-12 11:27:51 [info]: 🏪 Vendor Portal: http://localhost:5174
+2026-05-12 11:45:25 [info]: PostgreSQL connected via Prisma
+2026-05-12 11:45:25 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-12 11:45:25 [info]: 📡 Active ERP: NONE
+2026-05-12 11:45:25 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-12 11:45:25 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-12 11:46:11 [info]: PostgreSQL connected via Prisma
+2026-05-12 11:46:11 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-12 11:46:11 [info]: 📡 Active ERP: NONE
+2026-05-12 11:46:11 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-12 11:46:11 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-12 11:46:27 [info]: PostgreSQL connected via Prisma
+2026-05-12 11:46:27 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-12 11:46:27 [info]: 📡 Active ERP: NONE
+2026-05-12 11:46:27 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-12 11:46:27 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-12 11:49:02 [error]: Database connection failed: PrismaClientInitializationError: Can't reach database server at `ep-aged-dew-apb6hnwe-pooler.c-7.us-east-1.aws.neon.tech:5432`
+
+Please make sure your database server is running at `ep-aged-dew-apb6hnwe-pooler.c-7.us-east-1.aws.neon.tech:5432`.
+2026-05-12 11:52:41 [info]: PostgreSQL connected via Prisma
+2026-05-12 11:52:42 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-12 11:52:42 [info]: 📡 Active ERP: NONE
+2026-05-12 11:52:42 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-12 11:52:42 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-12 12:00:43 [info]: PostgreSQL connected via Prisma
+2026-05-12 12:15:44 [info]: PostgreSQL connected via Prisma
+2026-05-12 12:19:26 [info]: PostgreSQL connected via Prisma
+2026-05-12 12:19:26 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-12 12:19:26 [info]: 📡 Active ERP: NONE
+2026-05-12 12:19:26 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-12 12:19:26 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-12 12:30:39 [info]: PostgreSQL connected via Prisma
+2026-05-12 12:30:39 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-12 12:30:39 [info]: 📡 Active ERP: NONE
+2026-05-12 12:30:39 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-12 12:30:39 [info]: 🏪 Vendor Portal: http://localhost:5173

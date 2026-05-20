@@ -1,0 +1,373 @@
+// ============================================================
+// controllers/invoice.controller.ts — Full AP Workflow
+// Flow: Sync from ERP → Register (Clerk) → 3-Way Match → Post (Manager) → Approval → Post to ERP
+// ============================================================
+import { Response } from 'express';
+import { prisma } from '../utils/prisma';
+import { AuthRequest } from '../types';
+import { sendSuccess, sendError, parsePagination } from '../utils/response';
+import { createAuditEntry } from '../middleware/audit.middleware';
+import { getERPConnector, getActiveERPName } from '../erp';
+import { logger } from '../utils/logger';
+import { initiateApproval } from '../services/approval-workflow.service';
+import { performThreeWayMatch } from '../services/three-way-matching.service';
+import { emitWebhook, WEBHOOK_EVENTS } from '../services/webhook.service';
+import { sseService, SSE_EVENTS } from '../services/sse.service';
+
+// ─── Sync Invoices from ERP ─────────────────────────────────────────────────
+/**
+ * Pulls invoices from the active ERP for all vendors with POs in GRN_RECEIVED
+ * or INVOICED status. New invoices are stored locally in DRAFT status,
+ * waiting for AP Clerk registration.
+ */
+export async function syncInvoicesFromERP(req: AuthRequest, res: Response): Promise<void> {
+  const erp = getERPConnector();
+  const erpName = getActiveERPName();
+
+  if (!erp.isEnabled()) {
+    sendError(res, 'No ERP configured for invoice sync', 'ERP_NOT_CONFIGURED');
+    return;
+  }
+
+  const eligiblePOs = await prisma.purchaseOrder.findMany({
+    where: { status: { in: ['GRN_RECEIVED', 'INVOICED', 'CLOSED'] } },
+    include: { vendor: true, rfq: true },
+  });
+
+  if (eligiblePOs.length === 0) {
+    sendSuccess(res, { synced: 0, total: 0 }, 'No eligible POs for invoice sync');
+    return;
+  }
+
+  const vendorCodes = [...new Set(eligiblePOs.map((po) => po.vendor.email.split('@')[0]))];
+  let totalSynced = 0;
+
+  for (const vendorCode of vendorCodes) {
+    const erpInvoices = await erp.getInvoices(vendorCode);
+
+    for (const erpInv of erpInvoices) {
+      const exists = await prisma.invoice.findUnique({
+        where: { invoiceNumber: erpInv.invoiceNumber },
+      });
+      if (exists) continue;
+
+      const matchingPO = eligiblePOs.find(
+        (po) => po.poNumber === erpInv.poNumber || po.erpPoId === erpInv.poNumber
+      );
+      if (!matchingPO) continue;
+
+      await prisma.invoice.create({
+        data: {
+          invoiceNumber: erpInv.invoiceNumber,
+          poId: matchingPO.id,
+          vendorId: matchingPO.vendorId,
+          amount: erpInv.amount,
+          paidAmount: 0,
+          currency: erpInv.currency || 'INR',
+          status: 'DRAFT',  // Starts as DRAFT — needs AP Clerk registration
+          paymentTerms: matchingPO.rfq?.currency || 'Net 30',
+          invoiceDate: erpInv.dueDate ? new Date(erpInv.dueDate) : new Date(),
+          dueDate: erpInv.dueDate ? new Date(erpInv.dueDate) : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+          erpInvoiceRef: erpInv.invoiceNumber,
+          department: matchingPO.rfq?.department || null,
+        },
+      });
+
+      await createAuditEntry(req.user!.id, `INVOICE_SYNCED: ${erpInv.invoiceNumber} from ${erpName}`, 'INVOICE');
+      totalSynced++;
+    }
+  }
+
+  sseService.broadcast(SSE_EVENTS.NOTIFICATION, {
+    title: 'Invoice Sync Complete',
+    message: `${totalSynced} new invoice(s) synced from ${erpName}`,
+  });
+
+  sendSuccess(res, { synced: totalSynced, erp: erpName }, `${totalSynced} invoice(s) synced from ${erpName}`);
+}
+
+// ─── Step 1: AP Invoice Registration (Finance Clerk / AP Clerk) ─────────────
+/**
+ * Finance Clerk reviews the synced invoice and formally registers it.
+ * This moves the status from DRAFT → REGISTERED and triggers 3-way matching.
+ */
+export async function registerInvoice(req: AuthRequest, res: Response): Promise<void> {
+  const invoiceId = parseInt(req.params.id);
+
+  const invoice = await prisma.invoice.findUnique({
+    where: { id: invoiceId },
+    include: { purchaseOrder: true },
+  });
+
+  if (!invoice) { sendError(res, 'Invoice not found', 'NOT_FOUND', 404); return; }
+  if (invoice.status !== 'DRAFT') {
+    sendError(res, `Invoice must be in DRAFT status to register. Current: ${invoice.status}`, 'INVALID_STATUS');
+    return;
+  }
+
+  // Update status to REGISTERED
+  const updated = await prisma.invoice.update({
+    where: { id: invoiceId },
+    data: {
+      status: 'REGISTERED',
+      registeredById: req.user!.id,
+      registeredAt: new Date(),
+    },
+  });
+
+  // Auto-run 3-way matching
+  let matchResult = null;
+  try {
+    matchResult = await performThreeWayMatch(invoiceId);
+    logger.info(`3-Way match for ${updated.invoiceNumber}: ${matchResult.matched ? 'MATCHED' : 'MISMATCH'}`);
+  } catch (err) {
+    logger.warn(`3-Way match failed for ${updated.invoiceNumber}: ${String(err)}`);
+  }
+
+  await createAuditEntry(
+    req.user!.id,
+    `AP_INVOICE_REGISTERED: ${updated.invoiceNumber} | 3-Way: ${matchResult?.matched ? 'MATCHED' : 'MISMATCH'}`,
+    'INVOICE'
+  );
+
+  // Notify Finance Manager that invoice is ready for posting
+  const { notifyRole: notifyRoleFn } = await import('../services/notification.service');
+  await notifyRoleFn(
+    'finance_manager',
+    'Invoice Ready for Posting',
+    `Invoice #${updated.invoiceNumber} has been registered by AP Clerk and is ready for review. 3-Way Match: ${matchResult?.matched ? '✅ Matched' : '❌ Mismatch'}.`
+  );
+
+  sendSuccess(res, {
+    invoice: updated,
+    threeWayMatch: matchResult,
+  }, `Invoice ${updated.invoiceNumber} registered. 3-Way Match: ${matchResult?.matched ? 'Matched' : 'Mismatch'}`);
+}
+
+// ─── Step 2: AP Invoice Posting (Finance Manager) ───────────────────────────
+/**
+ * Finance Manager reviews the 3-way match and posts the invoice.
+ * This moves REGISTERED → POSTED and initiates the multi-level approval chain.
+ * Value-based routing: document amount determines how many approval levels.
+ */
+export async function postInvoice(req: AuthRequest, res: Response): Promise<void> {
+  const invoiceId = parseInt(req.params.id);
+  const { comments } = req.body;
+
+  const invoice = await prisma.invoice.findUnique({
+    where: { id: invoiceId },
+    include: { purchaseOrder: true, vendor: true },
+  });
+
+  if (!invoice) { sendError(res, 'Invoice not found', 'NOT_FOUND', 404); return; }
+  if (invoice.status !== 'REGISTERED') {
+    sendError(res, `Invoice must be in REGISTERED status to post. Current: ${invoice.status}`, 'INVALID_STATUS');
+    return;
+  }
+
+  // Optionally block posting if 3-way match failed (configurable)
+  const blockOnMismatch = process.env.BLOCK_POST_ON_MISMATCH === 'true';
+  if (blockOnMismatch && invoice.threeWayMatch === 'MISMATCH') {
+    sendError(res, '3-Way Matching failed. Cannot post invoice until discrepancies are resolved.', 'MATCH_FAILED');
+    return;
+  }
+
+  // Update status to POSTED
+  const updated = await prisma.invoice.update({
+    where: { id: invoiceId },
+    data: {
+      status: 'POSTED',
+      postedById: req.user!.id,
+      postedAt: new Date(),
+      comments: comments || invoice.comments,
+    },
+  });
+
+  // Update PO status to INVOICED if not already
+  if (invoice.purchaseOrder.status !== 'INVOICED' && invoice.purchaseOrder.status !== 'CLOSED') {
+    await prisma.purchaseOrder.update({
+      where: { id: invoice.poId },
+      data: { status: 'INVOICED' },
+    });
+  }
+
+  // Initiate multi-level approval with VALUE-BASED routing
+  const docValue = Number(invoice.amount);
+  try {
+    await initiateApproval('AccountsPayable', invoice.id, req.user!.id, docValue);
+    logger.info(`AP approval initiated for invoice ${updated.invoiceNumber}, value: ₹${docValue}`);
+  } catch (err) {
+    logger.warn(`Could not initiate AP approval for ${updated.invoiceNumber}: ${String(err)}`);
+  }
+
+  await createAuditEntry(
+    req.user!.id,
+    `AP_INVOICE_POSTED: ${updated.invoiceNumber} | Value: ₹${docValue} | Match: ${invoice.threeWayMatch}`,
+    'INVOICE'
+  );
+
+  await emitWebhook(WEBHOOK_EVENTS.INVOICE_SYNCED, {
+    invoiceNumber: updated.invoiceNumber,
+    poNumber: invoice.purchaseOrder.poNumber,
+    amount: docValue,
+    status: 'POSTED',
+  });
+
+  sendSuccess(res, updated, `Invoice ${updated.invoiceNumber} posted. Approval workflow initiated.`);
+}
+
+// ─── Re-run 3-Way Match ─────────────────────────────────────────────────────
+/**
+ * Manually re-trigger 3-way matching (e.g. after GRN update).
+ */
+export async function runThreeWayMatch(req: AuthRequest, res: Response): Promise<void> {
+  const invoiceId = parseInt(req.params.id);
+
+  const invoice = await prisma.invoice.findUnique({ where: { id: invoiceId } });
+  if (!invoice) { sendError(res, 'Invoice not found', 'NOT_FOUND', 404); return; }
+
+  try {
+    const result = await performThreeWayMatch(invoiceId);
+    await createAuditEntry(req.user!.id, `3WAY_MATCH_RUN: ${invoice.invoiceNumber} → ${result.matched ? 'MATCHED' : 'MISMATCH'}`, 'INVOICE');
+    sendSuccess(res, result, `3-Way Match: ${result.matched ? 'Matched ✅' : 'Mismatch ❌'}`);
+  } catch (err) {
+    sendError(res, `3-Way match failed: ${String(err)}`, 'MATCH_ERROR');
+  }
+}
+
+// ─── List Invoices ──────────────────────────────────────────────────────────
+export async function listInvoices(req: AuthRequest, res: Response): Promise<void> {
+  const { page, limit, skip } = parsePagination(req.query as Record<string, unknown>);
+  const { status, search, matchStatus } = req.query as { status?: string; search?: string; matchStatus?: string };
+
+  const where: Record<string, unknown> = {};
+  if (status && status !== 'ALL') where.status = status;
+  if (matchStatus && matchStatus !== 'ALL') where.threeWayMatch = matchStatus;
+  if (search?.trim()) {
+    where.OR = [
+      { invoiceNumber: { contains: search, mode: 'insensitive' } },
+      { vendor: { name: { contains: search, mode: 'insensitive' } } },
+      { purchaseOrder: { poNumber: { contains: search, mode: 'insensitive' } } },
+    ];
+  }
+
+  const [invoices, total] = await Promise.all([
+    prisma.invoice.findMany({
+      where,
+      skip,
+      take: limit,
+      orderBy: { syncedAt: 'desc' },
+      include: {
+        vendor: { select: { id: true, name: true, email: true } },
+        purchaseOrder: { select: { id: true, poNumber: true, erpPoId: true, erpName: true, totalAmount: true } },
+        grn: { select: { id: true, grnNumber: true, receivedDate: true, status: true } },
+      },
+    }),
+    prisma.invoice.count({ where }),
+  ]);
+
+  sendSuccess(res, { invoices, total, page, limit });
+}
+
+// ─── Get Invoice Details ────────────────────────────────────────────────────
+export async function getInvoice(req: AuthRequest, res: Response): Promise<void> {
+  const invoice = await prisma.invoice.findUnique({
+    where: { id: parseInt(req.params.id) },
+    include: {
+      vendor: true,
+      purchaseOrder: {
+        include: {
+          rfq: { select: { id: true, rfqNumber: true, title: true, department: true, items: true } },
+          grns: { include: { items: true } },
+        },
+      },
+      grn: { include: { items: true } },
+    },
+  });
+
+  if (!invoice) { sendError(res, 'Invoice not found', 'NOT_FOUND', 404); return; }
+
+  sendSuccess(res, invoice);
+}
+
+// ─── Update Invoice Status (manual) ─────────────────────────────────────────
+export async function updateInvoiceStatus(req: AuthRequest, res: Response): Promise<void> {
+  const invoiceId = parseInt(req.params.id);
+  const { status, comments } = req.body;
+
+  const validStatuses = ['DRAFT', 'REGISTERED', 'POSTED', 'PENDING_APPROVAL', 'APPROVED', 'REJECTED', 'RETURNED', 'PAID', 'PARTIAL', 'OVERDUE'];
+  if (!validStatuses.includes(status)) {
+    sendError(res, `Invalid status. Valid: ${validStatuses.join(', ')}`, 'VALIDATION_ERROR');
+    return;
+  }
+
+  const updated = await prisma.invoice.update({
+    where: { id: invoiceId },
+    data: {
+      status,
+      comments: comments || undefined,
+      paidDate: status === 'PAID' ? new Date() : undefined,
+    },
+  });
+
+  await createAuditEntry(req.user!.id, `INVOICE_STATUS_UPDATED: ${updated.invoiceNumber} → ${status}`, 'INVOICE');
+  sendSuccess(res, updated, `Invoice ${updated.invoiceNumber} status updated to ${status}`);
+}
+
+// ─── Post Approved Invoice to ERP ───────────────────────────────────────────
+/**
+ * After approval chain completes, this posts the approved document back to ERP.
+ * Called either manually by finance or automatically on approval complete.
+ */
+export async function postInvoiceToERP(req: AuthRequest, res: Response): Promise<void> {
+  const invoiceId = parseInt(req.params.id);
+
+  const invoice = await prisma.invoice.findUnique({
+    where: { id: invoiceId },
+    include: { vendor: true, purchaseOrder: true },
+  });
+
+  if (!invoice) { sendError(res, 'Invoice not found', 'NOT_FOUND', 404); return; }
+  if (invoice.status !== 'APPROVED') {
+    sendError(res, 'Only approved invoices can be posted to ERP', 'INVALID_STATUS');
+    return;
+  }
+
+  const erp = getERPConnector();
+  const erpName = getActiveERPName();
+
+  if (!erp.isEnabled()) {
+    sendError(res, 'No ERP configured', 'ERP_NOT_CONFIGURED');
+    return;
+  }
+
+  // Post to ERP
+  try {
+    const result = await erp.postApprovedInvoice({
+      invoiceNumber: invoice.invoiceNumber,
+      poNumber: invoice.purchaseOrder.poNumber,
+      erpPoId: invoice.purchaseOrder.erpPoId || '',
+      vendorCode: invoice.vendor.email.split('@')[0],
+      amount: Number(invoice.amount),
+      currency: invoice.currency,
+    });
+
+    if (result.success) {
+      await prisma.invoice.update({
+        where: { id: invoiceId },
+        data: {
+          postedToErpAt: new Date(),
+          erpPostRef: result.erpRef || `${erpName}-${Date.now()}`,
+        },
+      });
+
+      await createAuditEntry(req.user!.id, `INVOICE_POSTED_TO_ERP: ${invoice.invoiceNumber} → ${erpName}`, 'INVOICE');
+      sendSuccess(res, { erpRef: result.erpRef, erp: erpName }, `Invoice posted to ${erpName}`);
+    } else {
+      sendError(res, `ERP posting failed: ${result.error}`, 'ERP_ERROR');
+    }
+  } catch (err) {
+    logger.error(`ERP posting failed for ${invoice.invoiceNumber}: ${String(err)}`);
+    sendError(res, 'Failed to post invoice to ERP', 'ERP_ERROR');
+  }
+}

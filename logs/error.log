@@ -1,0 +1,3 @@
+2026-05-12 11:49:02 [error]: Database connection failed: PrismaClientInitializationError: Can't reach database server at `ep-aged-dew-apb6hnwe-pooler.c-7.us-east-1.aws.neon.tech:5432`
+
+Please make sure your database server is running at `ep-aged-dew-apb6hnwe-pooler.c-7.us-east-1.aws.neon.tech:5432`.

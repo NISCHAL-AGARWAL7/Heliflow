@@ -1,0 +1,369 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           Int       @id @default(autoincrement())
+  username     String    @unique @db.VarChar(100)
+  email        String    @unique @db.VarChar(200)
+  passwordHash String    @map("password_hash") @db.VarChar(255)
+  fullName     String    @map("full_name") @db.VarChar(200)
+  companyCode  String    @map("company_code") @db.VarChar(20)
+  department   String?   @db.VarChar(100)
+  phone        String?   @db.VarChar(30)
+  isActive     Boolean   @default(true) @map("is_active")
+  lastLoginAt  DateTime? @map("last_login_at")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  userRoles    UserRole[]
+  sessions     Session[]
+  notifications Notification[]
+  auditTrails  AuditTrail[]
+  createdVendors Vendor[]
+  rfqs         RFQ[]
+  approvedRFQs RFQ[]     @relation("RFQApprover")
+  requestApprovals RequestApproval[] @relation("RequestApprover")
+  createdApprovals RequestApproval[] @relation("RequestCreator")
+
+  @@map("users")
+}
+
+model Role {
+  id          Int          @id @default(autoincrement())
+  roleName    String       @unique
+  description String?
+  isSystem    Boolean      @default(false)
+  createdAt   DateTime     @default(now()) @map("created_at")
+  userRoles   UserRole[]
+  permissions Permission[]
+}
+
+model Permission {
+  id         Int     @id @default(autoincrement())
+  roleId     Int
+  module     String  @db.VarChar(100)
+  canView    Boolean @default(false) @map("can_view")
+  canCreate  Boolean @default(false) @map("can_create")
+  canApprove Boolean @default(false) @map("can_approve")
+  role       Role    @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@unique([roleId, module])
+  @@map("permissions")
+}
+
+model UserRole {
+  id     Int  @id @default(autoincrement())
+  userId Int
+  roleId Int
+  user   User @relation(fields: [userId], references: [id])
+  role   Role @relation(fields: [roleId], references: [id])
+
+  @@unique([userId, roleId])
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  userId    Int
+  token     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id])
+}
+
+model RFQ {
+  id                  Int       @id @default(autoincrement())
+  rfqNumber           String    @unique
+  title               String
+  description         String?
+  priority            String    @default("Medium")
+  department          String?
+  closingDate         DateTime? @map("closing_date")
+  currency            String    @default("INR") @db.VarChar(10)
+  createdBy           Int
+  status              String    @default("DRAFT")
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt @map("updated_at")
+  selectedQuotationId Int?
+  approvedById        Int?
+  approvedAt          DateTime?
+
+  creator           User          @relation(fields: [createdBy], references: [id])
+  approvedBy        User?         @relation("RFQApprover", fields: [approvedById], references: [id])
+  selectedQuotation Quotation?    @relation("SelectedQuotation", fields: [selectedQuotationId], references: [id])
+  items             RFQItem[]
+  vendors           RFQVendor[]
+  quotations        Quotation[]
+  purchaseOrders    PurchaseOrder[]
+}
+
+model RFQItem {
+  id           Int       @id @default(autoincrement())
+  rfqId        Int
+  itemName     String
+  description  String?
+  quantity     Int
+  unit         String?
+  expectedDate DateTime?
+  rfq          RFQ       @relation(fields: [rfqId], references: [id])
+}
+
+model RFQVendor {
+  id                   Int       @id @default(autoincrement())
+  rfqId                Int
+  vendorId             Int
+  status               String    @default("INVITED")
+  invitationSentAt     DateTime  @default(now())
+  acceptedAt           DateTime?
+  quotationSubmittedAt DateTime?
+  rfq                  RFQ       @relation(fields: [rfqId], references: [id])
+  vendor               Vendor    @relation(fields: [vendorId], references: [id])
+
+  @@unique([rfqId, vendorId])
+}
+
+model Vendor {
+  id                    Int       @id @default(autoincrement())
+  name                  String
+  email                 String    @unique
+  createdBy             Int
+  isActive              Boolean   @default(false)
+  status                String    @default("PENDING_APPROVAL")
+  hasAcceptedInvitation Boolean   @default(false)
+  invitationAcceptedAt  DateTime?
+  invitationToken       String?   @unique
+  passwordHash          String?   @map("password_hash") @db.VarChar(255)
+  lastLoginAt           DateTime? @map("last_login_at")
+  createdAt             DateTime  @default(now())
+
+  creator             User                  @relation(fields: [createdBy], references: [id])
+  quotations          Quotation[]
+  rfqInvites          RFQVendor[]
+  performance         VendorPerformance?
+  feedback            OrderFeedback[]
+  poInfoCopies        VendorsOnPOInfoCopy[]
+  purchaseOrders      PurchaseOrder[]
+  vendorNotifications VendorNotification[]
+  invoices            Invoice[]
+}
+
+model VendorPerformance {
+  id            Int    @id @default(autoincrement())
+  vendorId      Int    @unique
+  avgQuality    Float
+  avgDelivery   Float
+  avgPriceScore Float
+  overallScore  Float
+  vendor        Vendor @relation(fields: [vendorId], references: [id])
+}
+
+model OrderFeedback {
+  id             Int     @id @default(autoincrement())
+  vendorId       Int
+  quality        Int
+  deliveryOnTime Boolean
+  priceRating    Int
+  vendor         Vendor  @relation(fields: [vendorId], references: [id])
+}
+
+model Quotation {
+  id           Int      @id @default(autoincrement())
+  rfqId        Int
+  vendorId     Int
+  totalPrice   Decimal  @db.Decimal(15, 2)
+  leadTimeDays Int?
+  paymentTerms String?
+  score        Float?
+  status       String   @default("SUBMITTED")
+  submittedAt  DateTime @default(now())
+
+  rfq           RFQ             @relation(fields: [rfqId], references: [id])
+  vendor        Vendor          @relation(fields: [vendorId], references: [id])
+  items         QuotationItem[]
+  selectedForRFQ RFQ[]          @relation("SelectedQuotation")
+}
+
+model QuotationItem {
+  id          Int     @id @default(autoincrement())
+  quotationId Int
+  rfqItemId   Int
+  unitPrice   Decimal @db.Decimal(15, 2)
+  totalPrice  Decimal @db.Decimal(15, 2)
+  quotation   Quotation @relation(fields: [quotationId], references: [id])
+}
+
+model PurchaseOrder {
+  id             Int       @id @default(autoincrement())
+  poNumber       String    @unique
+  rfqId          Int
+  vendorId       Int
+  totalAmount    Decimal   @db.Decimal(15, 2)
+  status         String    @default("DRAFT")
+  erpPoId        String?   @map("erp_po_id") @db.VarChar(100)
+  erpName        String?   @map("erp_name") @db.VarChar(50)
+  createdAt      DateTime  @default(now())
+  sentToVendorAt DateTime?
+  grnDate        DateTime? @map("grn_date")
+  grnReceivedBy  Int?      @map("grn_received_by")
+
+  rfq        RFQ                   @relation(fields: [rfqId], references: [id])
+  vendor     Vendor                @relation(fields: [vendorId], references: [id])
+  infoCopies VendorsOnPOInfoCopy[]
+  invoices   Invoice[]
+  grns       GoodsReceivedNote[]
+}
+
+model VendorsOnPOInfoCopy {
+  id            Int           @id @default(autoincrement())
+  poId          Int
+  vendorId      Int
+  purchaseOrder PurchaseOrder @relation(fields: [poId], references: [id])
+  vendor        Vendor        @relation(fields: [vendorId], references: [id])
+
+  @@unique([poId, vendorId])
+}
+
+model ApprovalLevel {
+  id               Int               @id @default(autoincrement())
+  module           String
+  levelNumber      Int
+  requiredRole     String
+  timeLimitHours   Int               @default(24)
+  minValue         Decimal?          @db.Decimal(15, 2) @map("min_value")
+  maxValue         Decimal?          @db.Decimal(15, 2) @map("max_value")
+  createdAt        DateTime          @default(now()) @map("created_at")
+  requestApprovals RequestApproval[]
+}
+
+model RequestApproval {
+  id          Int       @id @default(autoincrement())
+  module      String
+  referenceId Int
+  levelId     Int
+  status      String    @default("PENDING")
+  approverId  Int?
+  createdById Int?      @map("created_by_id")
+  comments    String?
+  createdAt   DateTime  @default(now()) @map("created_at")
+  actionAt    DateTime? @map("action_at")
+  deadline    DateTime?
+
+  level     ApprovalLevel @relation(fields: [levelId], references: [id])
+  approver  User?         @relation("RequestApprover", fields: [approverId], references: [id])
+  createdBy User?         @relation("RequestCreator", fields: [createdById], references: [id])
+}
+
+model VendorNotification {
+  id        Int      @id @default(autoincrement())
+  vendorId  Int
+  type      String   @db.VarChar(50)
+  title     String
+  message   String?
+  metadata  Json?
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now()) @map("created_at")
+  vendor    Vendor   @relation(fields: [vendorId], references: [id])
+
+  @@map("vendor_notifications")
+}
+
+model Notification {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  title     String
+  message   String?
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id])
+}
+
+model AuditTrail {
+  id        Int      @id @default(autoincrement())
+  userId    Int?
+  action    String
+  module    String?
+  createdAt DateTime @default(now())
+  user      User?    @relation(fields: [userId], references: [id])
+}
+
+model Invoice {
+  id              Int       @id @default(autoincrement())
+  invoiceNumber   String    @unique @map("invoice_number")
+  poId            Int       @map("po_id")
+  vendorId        Int       @map("vendor_id")
+  grnId           Int?      @map("grn_id")
+  amount          Decimal   @db.Decimal(15, 2)
+  paidAmount      Decimal   @default(0) @db.Decimal(15, 2) @map("paid_amount")
+  currency        String    @default("INR") @db.VarChar(10)
+  status          String    @default("DRAFT")
+  paymentTerms    String?   @map("payment_terms") @db.VarChar(50)
+  invoiceDate     DateTime  @map("invoice_date")
+  dueDate         DateTime  @map("due_date")
+  paidDate        DateTime? @map("paid_date")
+  erpInvoiceRef   String?   @map("erp_invoice_ref") @db.VarChar(100)
+  department      String?   @db.VarChar(100)
+  comments        String?
+
+  // 3-Way Matching Fields
+  threeWayMatch     String    @default("NOT_MATCHED") @map("three_way_match") @db.VarChar(30)
+  matchPoQty        Boolean   @default(false) @map("match_po_qty")
+  matchGrnQty       Boolean   @default(false) @map("match_grn_qty")
+  matchInvoiceValue Boolean   @default(false) @map("match_invoice_value")
+  matchVariance     Decimal?  @db.Decimal(15, 2) @map("match_variance")
+  matchNotes        String?   @map("match_notes")
+
+  // AP Workflow Fields
+  registeredById  Int?      @map("registered_by_id")
+  registeredAt    DateTime? @map("registered_at")
+  postedById      Int?      @map("posted_by_id")
+  postedAt        DateTime? @map("posted_at")
+  postedToErpAt   DateTime? @map("posted_to_erp_at")
+  erpPostRef      String?   @map("erp_post_ref") @db.VarChar(100)
+
+  syncedAt        DateTime  @default(now()) @map("synced_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+
+  purchaseOrder   PurchaseOrder      @relation(fields: [poId], references: [id])
+  vendor          Vendor             @relation(fields: [vendorId], references: [id])
+  grn             GoodsReceivedNote? @relation(fields: [grnId], references: [id])
+
+  @@map("invoices")
+}
+
+model GoodsReceivedNote {
+  id            Int       @id @default(autoincrement())
+  grnNumber     String    @unique @map("grn_number")
+  poId          Int       @map("po_id")
+  receivedById  Int       @map("received_by_id")
+  receivedDate  DateTime  @default(now()) @map("received_date")
+  notes         String?
+  status        String    @default("RECEIVED") @db.VarChar(30)
+  createdAt     DateTime  @default(now()) @map("created_at")
+
+  purchaseOrder PurchaseOrder    @relation(fields: [poId], references: [id])
+  items         GRNItem[]
+  invoices      Invoice[]
+
+  @@map("goods_received_notes")
+}
+
+model GRNItem {
+  id             Int    @id @default(autoincrement())
+  grnId          Int    @map("grn_id")
+  itemName       String @map("item_name")
+  orderedQty     Int    @map("ordered_qty")
+  receivedQty    Int    @map("received_qty")
+  acceptedQty    Int    @map("accepted_qty")
+  rejectedQty    Int    @default(0) @map("rejected_qty")
+  unit           String? @db.VarChar(20)
+  remarks        String?
+
+  grn            GoodsReceivedNote @relation(fields: [grnId], references: [id])
+
+  @@map("grn_items")
+}

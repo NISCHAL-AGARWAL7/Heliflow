@@ -1,0 +1,560 @@
+{
+  "info": {
+    "name": "Heliflow API",
+    "description": "Complete Heliflow Procurement Workflow API — Auth, Admin, RFQ, Vendors, POs, Approvals, Dashboard, Webhooks",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:3000/api" },
+    { "key": "token", "value": "" },
+    { "key": "vendor_token", "value": "" },
+    { "key": "rfq_id", "value": "1" },
+    { "key": "po_id", "value": "1" },
+    { "key": "user_id", "value": "1" },
+    { "key": "role_id", "value": "1" },
+    { "key": "level_id", "value": "1" },
+    { "key": "approval_id", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Seed Demo Users",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/auth/seed",
+            "header": [{ "key": "Content-Type", "value": "application/json" }]
+          }
+        },
+        {
+          "name": "Login — Admin",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["var json = pm.response.json();", "if(json.token) pm.collectionVariables.set('token', json.token);"] } }],
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/auth/login",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"admin123\"\n}" }
+          }
+        },
+        {
+          "name": "Login — Procurement",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["var json = pm.response.json();", "if(json.token) pm.collectionVariables.set('token', json.token);"] } }],
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/auth/login",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"procurement\",\n  \"password\": \"proc123\"\n}" }
+          }
+        },
+        {
+          "name": "Login — Finance",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["var json = pm.response.json();", "if(json.token) pm.collectionVariables.set('token', json.token);"] } }],
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/auth/login",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"finance\",\n  \"password\": \"fin123\"\n}" }
+          }
+        },
+        {
+          "name": "Login — Vendor1",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["var json = pm.response.json();", "if(json.token) pm.collectionVariables.set('vendor_token', json.token);"] } }],
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/auth/login",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"vendor1\",\n  \"password\": \"vendor123\"\n}" }
+          }
+        },
+        {
+          "name": "Register New User",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/auth/register",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"newuser\",\n  \"email\": \"newuser@heliflow.com\",\n  \"password\": \"password123\",\n  \"fullName\": \"New User\",\n  \"companyCode\": \"HFL\",\n  \"department\": \"IT\",\n  \"roleName\": \"Staff\"\n}" }
+          }
+        },
+        {
+          "name": "Get Me",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/auth/me",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/auth/logout",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin — Users",
+      "item": [
+        {
+          "name": "List Users",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["var json = pm.response.json();", "if(json.data && json.data.users && json.data.users.length > 0) pm.collectionVariables.set('user_id', String(json.data.users[0].id));"] } }],
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base_url}}/admin/users?page=1&limit=20&search=&role=", "host": ["{{base_url}}"], "path": ["admin", "users"], "query": [{ "key": "page", "value": "1" }, { "key": "limit", "value": "20" }, { "key": "search", "value": "" }, { "key": "role", "value": "" }] },
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+          }
+        },
+        {
+          "name": "Create User",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["var json = pm.response.json();", "if(json.data && json.data.id) pm.collectionVariables.set('user_id', String(json.data.id));"] } }],
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/admin/users",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"fullName\": \"Rahul Sharma\",\n  \"username\": \"rahul.sharma\",\n  \"email\": \"rahul@heliflow.com\",\n  \"password\": \"password123\",\n  \"phone\": \"+91 98765 11111\",\n  \"department\": \"Engineering\",\n  \"companyCode\": \"HFL\",\n  \"roleName\": \"Manager\"\n}" }
+          }
+        },
+        {
+          "name": "Update User",
+          "request": {
+            "method": "PUT",
+            "url": "{{base_url}}/admin/users/{{user_id}}",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"fullName\": \"Rahul Sharma Updated\",\n  \"department\": \"Operations\",\n  \"roleName\": \"Administrator\"\n}" }
+          }
+        },
+        {
+          "name": "Toggle User Status",
+          "request": {
+            "method": "PUT",
+            "url": "{{base_url}}/admin/users/{{user_id}}/toggle-status",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+          }
+        },
+        {
+          "name": "Delete User",
+          "request": {
+            "method": "DELETE",
+            "url": "{{base_url}}/admin/users/{{user_id}}",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin — Roles & Permissions",
+      "item": [
+        {
+          "name": "List Roles",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["var json = pm.response.json();", "if(json.data && json.data.length > 0) pm.collectionVariables.set('role_id', String(json.data[0].id));"] } }],
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/admin/roles",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+          }
+        },
+        {
+          "name": "Create Role",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["var json = pm.response.json();", "if(json.data && json.data.id) pm.collectionVariables.set('role_id', String(json.data.id));"] } }],
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/admin/roles",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"roleName\": \"Procurement Lead\",\n  \"description\": \"Lead procurement operations\",\n  \"permissions\": [\n    { \"module\": \"Dashboard\", \"canView\": true, \"canCreate\": false, \"canApprove\": false },\n    { \"module\": \"RFQ\", \"canView\": true, \"canCreate\": true, \"canApprove\": true },\n    { \"module\": \"Vendors\", \"canView\": true, \"canCreate\": true, \"canApprove\": false }\n  ]\n}" }
+          }
+        },
+        {
+          "name": "Update Role",
+          "request": {
+            "method": "PUT",
+            "url": "{{base_url}}/admin/roles/{{role_id}}",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"description\": \"Updated description\"\n}" }
+          }
+        },
+        {
+          "name": "Update Role Permissions",
+          "request": {
+            "method": "PUT",
+            "url": "{{base_url}}/admin/roles/{{role_id}}/permissions",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"permissions\": [\n    { \"module\": \"Dashboard\", \"canView\": true, \"canCreate\": false, \"canApprove\": false },\n    { \"module\": \"RFQ\", \"canView\": true, \"canCreate\": true, \"canApprove\": true },\n    { \"module\": \"Quotations\", \"canView\": true, \"canCreate\": false, \"canApprove\": true },\n    { \"module\": \"Purchase Orders\", \"canView\": true, \"canCreate\": true, \"canApprove\": false },\n    { \"module\": \"Vendors\", \"canView\": true, \"canCreate\": true, \"canApprove\": false },\n    { \"module\": \"Approvals\", \"canView\": true, \"canCreate\": false, \"canApprove\": true }\n  ]\n}" }
+          }
+        },
+        {
+          "name": "Delete Role",
+          "request": {
+            "method": "DELETE",
+            "url": "{{base_url}}/admin/roles/{{role_id}}",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin — Approval Levels",
+      "item": [
+        {
+          "name": "List Approval Levels",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["var json = pm.response.json();", "if(json.data && json.data.length > 0) pm.collectionVariables.set('level_id', String(json.data[0].id));"] } }],
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/admin/approval-levels",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+          }
+        },
+        {
+          "name": "Create Approval Level",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["var json = pm.response.json();", "if(json.data && json.data.id) pm.collectionVariables.set('level_id', String(json.data.id));"] } }],
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/admin/approval-levels",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"module\": \"RFQ\",\n  \"requiredRole\": \"Finance Approver\"\n}" }
+          }
+        },
+        {
+          "name": "Update Approval Level",
+          "request": {
+            "method": "PUT",
+            "url": "{{base_url}}/admin/approval-levels/{{level_id}}",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"requiredRole\": \"Manager\"\n}" }
+          }
+        },
+        {
+          "name": "Reorder Approval Level",
+          "request": {
+            "method": "PUT",
+            "url": "{{base_url}}/admin/approval-levels/{{level_id}}/reorder",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"direction\": \"up\"\n}" }
+          }
+        },
+        {
+          "name": "Delete Approval Level",
+          "request": {
+            "method": "DELETE",
+            "url": "{{base_url}}/admin/approval-levels/{{level_id}}",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Approvals",
+      "item": [
+        {
+          "name": "List Approvals",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["var json = pm.response.json();", "if(json.data && json.data.approvals && json.data.approvals.length > 0) pm.collectionVariables.set('approval_id', String(json.data.approvals[0].id));"] } }],
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base_url}}/approvals?status=&module=&page=1&limit=20", "host": ["{{base_url}}"], "path": ["approvals"], "query": [{ "key": "status", "value": "" }, { "key": "module", "value": "" }, { "key": "page", "value": "1" }, { "key": "limit", "value": "20" }] },
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+          }
+        },
+        {
+          "name": "Approve Request",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/approvals/{{approval_id}}/approve",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"comments\": \"Approved. Budget allocation confirmed.\"\n}" }
+          }
+        },
+        {
+          "name": "Reject Request",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/approvals/{{approval_id}}/reject",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"comments\": \"Pricing exceeds approved budget. Re-negotiate.\"\n}" }
+          }
+        },
+        {
+          "name": "Return Request",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/approvals/{{approval_id}}/return",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"comments\": \"Missing vendor compliance documents.\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "RFQs",
+      "item": [
+        {
+          "name": "Create RFQ",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["var json = pm.response.json();", "if(json.data && json.data.id) pm.collectionVariables.set('rfq_id', String(json.data.id));"] } }],
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/rfqs",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"title\": \"Office Supplies Q1\",\n  \"description\": \"Annual office supplies procurement\",\n  \"items\": [\n    { \"itemName\": \"A4 Paper\", \"quantity\": 500, \"unit\": \"Ream\" },\n    { \"itemName\": \"Pens\", \"quantity\": 200, \"unit\": \"Box\" }\n  ],\n  \"vendorIds\": [1, 2]\n}" }
+          }
+        },
+        {
+          "name": "List RFQs",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base_url}}/rfqs?status=DRAFT&page=1&limit=10", "host": ["{{base_url}}"], "path": ["rfqs"], "query": [{ "key": "status", "value": "DRAFT" }, { "key": "page", "value": "1" }, { "key": "limit", "value": "10" }] },
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+          }
+        },
+        {
+          "name": "Get RFQ by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/rfqs/{{rfq_id}}",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+          }
+        },
+        {
+          "name": "Send RFQ to Vendors",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/rfqs/{{rfq_id}}/send",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+          }
+        },
+        {
+          "name": "Compare Quotations",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/rfqs/{{rfq_id}}/compare",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+          }
+        },
+        {
+          "name": "Select Quotation",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/rfqs/{{rfq_id}}/select-quotation",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"quotationId\": 1}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Vendor Portal",
+      "item": [
+        {
+          "name": "Vendor Login",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["var json = pm.response.json();", "if(json.data && json.data.token) pm.collectionVariables.set('vendor_token', json.data.token);"] } }],
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/vendors/auth/login",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"vendor1@acmetech.com\",\n  \"password\": \"vendor123\"\n}" }
+          }
+        },
+        {
+          "name": "List My RFQs (Vendor)",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/vendors/rfqs",
+            "header": [{ "key": "Authorization", "value": "Bearer {{vendor_token}}" }]
+          }
+        },
+        {
+          "name": "Get RFQ Detail (Vendor)",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/vendors/rfqs/{{rfq_id}}",
+            "header": [{ "key": "Authorization", "value": "Bearer {{vendor_token}}" }]
+          }
+        },
+        {
+          "name": "Submit Quotation",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/vendors/rfqs/{{rfq_id}}/quotations",
+            "header": [{ "key": "Authorization", "value": "Bearer {{vendor_token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"totalPrice\": 15000,\n  \"leadTimeDays\": 7,\n  \"paymentTerms\": \"NET30\",\n  \"items\": [\n    { \"rfqItemId\": 1, \"unitPrice\": 25, \"totalPrice\": 12500 },\n    { \"rfqItemId\": 2, \"unitPrice\": 2.5, \"totalPrice\": 500 }\n  ]\n}" }
+          }
+        },
+        {
+          "name": "Get ERP Data",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/vendors/erp-data",
+            "header": [{ "key": "Authorization", "value": "Bearer {{vendor_token}}" }]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Vendors (Internal)",
+      "item": [
+        {
+          "name": "List Vendors",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/vendors",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+          }
+        },
+        {
+          "name": "Create Vendor",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/vendors",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"New Vendor Corp\",\n  \"email\": \"newvendor@example.com\",\n  \"phone\": \"+91-1234567890\"\n}" }
+          }
+        },
+        {
+          "name": "Bulk Import Vendors (CSV)",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/vendors/bulk-import",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "body": { "mode": "formdata", "formdata": [{ "key": "file", "type": "file", "src": "vendors.csv" }] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Procurement",
+      "item": [
+        {
+          "name": "Vendor Approval Queue",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/procurement/vendor-approval-queue",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+          }
+        },
+        {
+          "name": "Approve Vendor",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/procurement/approve-vendor/1",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+          }
+        },
+        {
+          "name": "Reject Vendor",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/procurement/reject-vendor/1",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"reason\": \"Insufficient documentation provided\"}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Purchase Orders",
+      "item": [
+        {
+          "name": "Create PO",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/purchase-orders",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"rfqId\": 1,\n  \"ccVendorIds\": [2, 3],\n  \"notes\": \"Deliver to warehouse B\"\n}" }
+          }
+        },
+        {
+          "name": "List POs",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/purchase-orders",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+          }
+        },
+        {
+          "name": "Get PO by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/purchase-orders/{{po_id}}",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+          }
+        },
+        {
+          "name": "Send PO to Vendor",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/purchase-orders/{{po_id}}/send",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+          }
+        },
+        {
+          "name": "ERP Health Check",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/purchase-orders/erp/health",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dashboard & Reports",
+      "item": [
+        {
+          "name": "Dashboard Overview",
+          "request": { "method": "GET", "url": "{{base_url}}/dashboard/overview", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }] }
+        },
+        {
+          "name": "My Tasks",
+          "request": { "method": "GET", "url": "{{base_url}}/dashboard/my-tasks", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }] }
+        },
+        {
+          "name": "RFQ Status Report",
+          "request": { "method": "GET", "url": "{{base_url}}/dashboard/rfq-status", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }] }
+        },
+        {
+          "name": "Notifications",
+          "request": { "method": "GET", "url": "{{base_url}}/notifications/notifications", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }] }
+        },
+        {
+          "name": "Mark All Notifications Read",
+          "request": { "method": "PUT", "url": "{{base_url}}/notifications/notifications/read-all", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }] }
+        },
+        {
+          "name": "SSE Stream",
+          "request": { "method": "GET", "url": "{{base_url}}/dashboard/stream", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }] }
+        }
+      ]
+    },
+    {
+      "name": "Webhooks",
+      "item": [
+        {
+          "name": "SYSPRO PO Acknowledged",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/webhooks/syspro",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"event\": \"syspro.po.acknowledged\", \"payload\": {\"PurchaseOrder\": \"PO-20240101-1234\"}}" }
+          }
+        },
+        {
+          "name": "Acumatica Invoice Created",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/webhooks/acumatica",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"event\": \"acumatica.invoice.created\", \"payload\": {\"ReferenceNbr\": {\"value\": \"INV-001\"}}}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": { "method": "GET", "url": "http://localhost:3000/health" }
+        }
+      ]
+    }
+  ]
+}
