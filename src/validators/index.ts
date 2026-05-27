@@ -103,6 +103,23 @@ export const createVendorSchema = z.object({
   address: z.string().optional(),
 });
 
+export const updateVendorSchema = z
+  .object({
+    name: z.string().min(2).max(200).optional(),
+    email: z.string().email().optional(),
+    isActive: z.boolean().optional(),
+  })
+  .refine((data) => data.name !== undefined || data.email !== undefined || data.isActive !== undefined, {
+    message: 'At least one field is required',
+  });
+
+export const onboardingInvitationSchema = z.object({
+  companyName: z.string().min(2).max(200),
+  contactEmail: z.string().email(),
+  contactPerson: z.string().max(200).optional(),
+  notes: z.string().max(1000).optional(),
+});
+
 export const approveVendorSchema = z.object({
   notes: z.string().optional(),
 });
@@ -110,6 +127,41 @@ export const approveVendorSchema = z.object({
 export const rejectVendorSchema = z.object({
   reason: z.string().min(5),
 });
+
+export const vendorCredentialsSchema = z.object({
+  password: z
+    .string()
+    .min(8, 'Password must be at least 8 characters')
+    .max(128, 'Password too long'),
+});
+
+export const vendorPasswordSetupSchema = z
+  .object({
+    token: z.string().min(1),
+    password: z
+      .string()
+      .min(8, 'Password must be at least 8 characters')
+      .max(128, 'Password too long'),
+    confirmPassword: z.string().min(8),
+  })
+  .refine((d) => d.password === d.confirmPassword, {
+    message: 'Passwords do not match',
+    path: ['confirmPassword'],
+  });
+
+export const vendorChangePasswordSchema = z
+  .object({
+    currentPassword: z.string().min(1),
+    newPassword: z
+      .string()
+      .min(8, 'Password must be at least 8 characters')
+      .max(128, 'Password too long'),
+    confirmPassword: z.string().min(8),
+  })
+  .refine((d) => d.newPassword === d.confirmPassword, {
+    message: 'Passwords do not match',
+    path: ['confirmPassword'],
+  });
 
 // ─── Bulk Import ─────────────────────────────────────────────────────────────
 export const bulkVendorRowSchema = z.object({

@@ -4,6 +4,67 @@ import { prisma } from '../utils/prisma';
 import { AuthRequest } from '../types';
 import { sendSuccess, sendError, parsePagination } from '../utils/response';
 import { createAuditEntry } from '../middleware/audit.middleware';
+import { sanitizePermissionPayload, sanitizePermissionsArray } from '../config/module-permissions';
+
+function formatUserRecord(u: {
+  id: number;
+  fullName: string;
+  username: string;
+  email: string;
+  phone: string | null;
+  department: string | null;
+  companyCode: string;
+  isActive: boolean;
+  lastLoginAt: Date | null;
+  createdAt: Date;
+  userRoles: Array<{ role: { roleName: string } }>;
+}) {
+  return {
+    id: u.id,
+    fullName: u.fullName,
+    username: u.username,
+    email: u.email,
+    phone: u.phone,
+    department: u.department,
+    companyCode: u.companyCode,
+    role: u.userRoles[0]?.role.roleName || 'N/A',
+    roles: u.userRoles.map((ur) => ur.role.roleName),
+    isActive: u.isActive,
+    lastLoginAt: u.lastLoginAt?.toISOString() || null,
+    createdAt: u.createdAt.toISOString(),
+  };
+}
+
+function formatRoleRecord(
+  r: {
+    id: number;
+    roleName: string;
+    description: string | null;
+    isSystem: boolean;
+    createdAt: Date;
+    permissions?: Array<{
+      id: number;
+      module: string;
+      canView: boolean;
+      canCreate: boolean;
+      canApprove: boolean;
+    }>;
+  },
+  userCount = 0
+) {
+  return {
+    id: r.id,
+    roleName: r.roleName,
+    description: r.description || '',
+    isSystem: r.isSystem,
+    userCount,
+    createdAt: r.createdAt.toISOString(),
+    permissions: (r.permissions || []).map((p) => ({
+      id: p.id,
+      ...sanitizePermissionPayload(p),
+    })),
+  };
+}
 
 // ═══════════════════════════════════════════════════════════════════════════
 // USER MANAGEMENT
@@ -39,20 +100,7 @@ export async function listUsers(req: AuthRequest, res: Response): Promise<void> 
     prisma.user.count({ where }),
   ]);
 
-  const formatted = users.map((u) => ({
-    id: u.id,
-    fullName: u.fullName,
-    username: u.username,
-    email: u.email,
-    phone: u.phone,
-    department: u.department,
-    companyCode: u.companyCode,
-    role: u.userRoles[0]?.role.roleName || 'N/A',
-    roles: u.userRoles.map((ur) => ur.role.roleName),
-    isActive: u.isActive,
-    lastLoginAt: u.lastLoginAt?.toISOString() || null,
-    createdAt: u.createdAt.toISOString(),
-  }));
+  const formatted = users.map(formatUserRecord);
 
   sendSuccess(res, { users: formatted, total, page, limit });
 }
@@ -160,24 +208,31 @@ export async function updateUser(req: AuthRequest, res: Response): Promise<void>
   if (phone !== undefined) updateData.phone = phone;
   if (department !== undefined) updateData.department = department;
 
-  const updated = await prisma.user.update({
+  await prisma.user.update({
     where: { id: userId },
     data: updateData,
-    include: { userRoles: { include: { role: true } } },
   });
 
   // Update role if provided
   if (roleName) {
     let role = await prisma.role.findUnique({ where: { roleName } });
-    if (!role) role = await prisma.role.create({ data: { roleName } });
+    if (!role) role = await prisma.role.create({ data: { roleName, isSystem: false } });
 
-    // Remove existing roles, assign new one
     await prisma.userRole.deleteMany({ where: { userId } });
     await prisma.userRole.create({ data: { userId, roleId: role.id } });
   }
 
-  await createAuditEntry(req.user!.id, `USER_UPDATED: ${updated.username}`, 'ADMIN');
-  sendSuccess(res, updated, 'User updated successfully');
+  const refreshed = await prisma.user.findUnique({
+    where: { id: userId },
+    include: { userRoles: { include: { role: true } } },
+  });
+  if (!refreshed) {
+    sendError(res, 'User not found', 'NOT_FOUND', 404);
+    return;
+  }
+
+  await createAuditEntry(req.user!.id, `USER_UPDATED: ${refreshed.username}`, 'ADMIN');
+  sendSuccess(res, formatUserRecord(refreshed), 'User updated successfully');
 }
 
 // ─── Delete User ────────────────────────────────────────────────────────────
@@ -233,21 +288,7 @@ export async function listRoles(_req: AuthRequest, res: Response): Promise<void>
     orderBy: { id: 'asc' },
   });
 
-  const formatted = roles.map((r) => ({
-    id: r.id,
-    roleName: r.roleName,
-    description: r.description || '',
-    isSystem: r.isSystem,
-    userCount: r._count.userRoles,
-    createdAt: r.createdAt.toISOString(),
-    permissions: r.permissions.map((p) => ({
-      id: p.id,
-      module: p.module,
-      canView: p.canView,
-      canCreate: p.canCreate,
-      canApprove: p.canApprove,
-    })),
-  }));
+  const formatted = roles.map((r) => formatRoleRecord(r, r._count.userRoles));
 
   sendSuccess(res, formatted);
 }
@@ -267,19 +308,14 @@ export async function createRole(req: AuthRequest, res: Response): Promise<void>
       description: description || null,
       isSystem: false,
       permissions: permissions?.length ? {
-        create: permissions.map((p: any) => ({
-          module: p.module,
-          canView: p.canView || false,
-          canCreate: p.canCreate || false,
-          canApprove: p.canApprove || false,
-        })),
+        create: sanitizePermissionsArray(permissions),
       } : undefined,
     },
     include: { permissions: true },
   });
 
   await createAuditEntry(req.user!.id, `ROLE_CREATED: ${roleName}`, 'ADMIN');
-  sendSuccess(res, role, 'Role created successfully', 201);
+  sendSuccess(res, formatRoleRecord(role, 0), 'Role created successfully', 201);
 }
 
 // ─── Update Role ────────────────────────────────────────────────────────────
@@ -298,8 +334,13 @@ export async function updateRole(req: AuthRequest, res: Response): Promise<void>
     },
   });
 
+  const withPerms = await prisma.role.findUnique({
+    where: { id: roleId },
+    include: { permissions: true, _count: { select: { userRoles: true } } },
+  });
+
   await createAuditEntry(req.user!.id, `ROLE_UPDATED: ${updated.roleName}`, 'ADMIN');
-  sendSuccess(res, updated, 'Role updated successfully');
+  sendSuccess(res, formatRoleRecord(withPerms!, withPerms!._count.userRoles), 'Role updated successfully');
 }
 
 // ─── Delete Role ────────────────────────────────────────────────────────────
@@ -340,22 +381,19 @@ export async function updateRolePermissions(req: AuthRequest, res: Response): Pr
   // Delete existing and recreate
   await prisma.permission.deleteMany({ where: { roleId } });
   await prisma.permission.createMany({
-    data: permissions.map((p: any) => ({
+    data: sanitizePermissionsArray(permissions).map((p) => ({
       roleId,
-      module: p.module,
-      canView: p.canView || false,
-      canCreate: p.canCreate || false,
-      canApprove: p.canApprove || false,
+      ...p,
     })),
   });
 
   const updated = await prisma.role.findUnique({
     where: { id: roleId },
-    include: { permissions: true },
+    include: { permissions: true, _count: { select: { userRoles: true } } },
   });
 
   await createAuditEntry(req.user!.id, `PERMISSIONS_UPDATED: ${role.roleName}`, 'ADMIN');
-  sendSuccess(res, updated, 'Permissions updated successfully');
+  sendSuccess(res, formatRoleRecord(updated!, updated!._count.userRoles), 'Permissions updated successfully');
 }
 
 // ═══════════════════════════════════════════════════════════════════════════

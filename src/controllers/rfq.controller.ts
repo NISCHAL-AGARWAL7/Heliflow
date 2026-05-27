@@ -13,7 +13,8 @@ import {
 import { generateVendorToken } from '../middleware/auth.middleware';
 import { notifyVendor } from '../services/notification.service';
 
-const FRONTEND_URL = process.env.FRONTEND_URL || 'http://localhost:3000';
+const BACKEND_PUBLIC_URL =
+  process.env.BACKEND_PUBLIC_URL || `http://localhost:${process.env.PORT || 3000}`;
 const VENDOR_PORTAL = process.env.VENDOR_PORTAL_URL || 'http://localhost:5174';
 
 // ─── Create RFQ ─────────────────────────────────────────────────────────────
@@ -165,26 +166,33 @@ export async function sendRFQ(req: AuthRequest, res: Response): Promise<void> {
     sendError(res, 'Add at least one vendor before sending', 'NO_VENDORS'); return;
   }
 
+  const emailFailures: string[] = [];
+
+  const closingLabel = rfq.closingDate
+    ? rfq.closingDate.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
+    : null;
+
   // Send emails to each vendor
   for (const rv of rfq.vendors) {
     const vendor = rv.vendor;
 
-    if (vendor.isActive && vendor.passwordHash) {
-      // Existing active vendor — send magic link
+    if (vendor.isActive) {
       const magicToken = generateVendorToken(vendor.id, rfq.id);
-      const magicLink = `${VENDOR_PORTAL}/auth/magic?token=${magicToken}&rfq=${rfq.id}`;
-      await sendExistingVendorRFQInvite({
+      const magicLink = `${VENDOR_PORTAL}/auth/magic?token=${encodeURIComponent(magicToken)}&rfq=${rfq.id}`;
+      const result = await sendExistingVendorRFQInvite({
         vendorEmail: vendor.email,
         vendorName: vendor.name,
         rfqNumber: rfq.rfqNumber,
         rfqTitle: rfq.title,
         magicLink,
+        closingDate: closingLabel,
+        itemCount: rfq.items.length,
       });
-    } else {
-      // New vendor — send accept/decline invitation
-      const acceptLink = `${FRONTEND_URL}/api/vendors/accept-invitation?token=${vendor.invitationToken}&rfq=${rfq.id}`;
-      const declineLink = `${FRONTEND_URL}/api/vendors/decline-invitation?token=${vendor.invitationToken}&rfq=${rfq.id}`;
-      await sendNewVendorInvitation({
+      if (!result?.ok) emailFailures.push(`${vendor.email}: ${result?.error || 'email failed'}`);
+    } else if (vendor.invitationToken) {
+      const acceptLink = `${BACKEND_PUBLIC_URL}/api/vendors/accept-invitation?token=${vendor.invitationToken}&rfq=${rfq.id}`;
+      const declineLink = `${BACKEND_PUBLIC_URL}/api/vendors/decline-invitation?token=${vendor.invitationToken}&rfq=${rfq.id}`;
+      const result = await sendNewVendorInvitation({
         vendorEmail: vendor.email,
         vendorName: vendor.name,
         rfqNumber: rfq.rfqNumber,
@@ -192,6 +200,11 @@ export async function sendRFQ(req: AuthRequest, res: Response): Promise<void> {
         acceptLink,
         declineLink,
       });
+      if (!result?.ok) emailFailures.push(`${vendor.email}: ${result?.error || 'email failed'}`);
+    } else {
+      emailFailures.push(
+        `${vendor.email}: vendor not ready — approve in onboarding queue so they can set a portal password`
+      );
     }
   }
 
@@ -206,6 +219,11 @@ export async function sendRFQ(req: AuthRequest, res: Response): Promise<void> {
     );
   }
 
+  await prisma.rFQVendor.updateMany({
+    where: { rfqId: rfq.id },
+    data: { status: 'INVITED', invitationSentAt: new Date() },
+  });
+
   const updated = await prisma.rFQ.update({
     where: { id: rfq.id },
     data: { status: 'SENT' },
@@ -214,7 +232,11 @@ export async function sendRFQ(req: AuthRequest, res: Response): Promise<void> {
   await createAuditEntry(req.user!.id, `RFQ_SENT: ${rfq.rfqNumber}`, 'RFQ');
   await emitWebhook(WEBHOOK_EVENTS.RFQ_SENT, updated);
 
-  sendSuccess(res, updated, `RFQ sent to ${rfq.vendors.length} vendors`);
+  const msg =
+    emailFailures.length === 0
+      ? `RFQ sent to ${rfq.vendors.length} vendor(s). Invitation emails dispatched.`
+      : `RFQ sent to ${rfq.vendors.length} vendor(s), but some emails failed: ${emailFailures.join('; ')}`;
+  sendSuccess(res, { ...updated, emailFailures }, msg);
 }
 
 // ─── Add Vendors to RFQ ──────────────────────────────────────────────────────

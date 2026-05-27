@@ -86,6 +86,78 @@ export async function getRFQStatusReport(req: AuthRequest, res: Response): Promi
   sendSuccess(res, { distribution: counts, recentRFQs: recent });
 }
 
+// ─── Spend Overview (Dynamic) ───────────────────────────────────────────────
+export async function getSpendOverview(req: AuthRequest, res: Response): Promise<void> {
+  // Last 6 months (including current month)
+  const now = new Date();
+  const monthsBack = 5;
+  const start = new Date(now.getFullYear(), now.getMonth() - monthsBack, 1);
+
+  // Use a fixed month label set (en-IN)
+  const monthLabels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+  // Sum spend from Purchase Orders (exclude draft/pending)
+  const spendPOs = await prisma.purchaseOrder.findMany({
+    where: {
+      createdAt: { gte: start },
+      status: { notIn: ['DRAFT', 'PENDING_APPROVAL'] },
+    },
+    include: { rfq: { select: { department: true } } },
+  });
+
+  // Month buckets for trend
+  const monthBuckets: Array<{ month: string; value: number }> = [];
+  for (let i = 0; i <= monthsBack; i++) {
+    const d = new Date(now.getFullYear(), now.getMonth() - (monthsBack - i), 1);
+    monthBuckets.push({ month: monthLabels[d.getMonth()], value: 0 });
+  }
+
+  const monthIndex = (date: Date) => {
+    const diffMonths =
+      (date.getFullYear() - start.getFullYear()) * 12 + (date.getMonth() - start.getMonth());
+    // start is aligned to 1st of month; diffMonths should be 0..monthsBack
+    return diffMonths >= 0 && diffMonths <= monthsBack ? diffMonths : -1;
+  };
+
+  // Category buckets (by RFQ.department)
+  const categoryMap = new Map<string, number>();
+
+  for (const po of spendPOs) {
+    const poAmount = Number(po.totalAmount);
+    const dept = po.rfq?.department?.trim() || 'General';
+
+    const idx = monthIndex(po.createdAt);
+    if (idx >= 0) {
+      monthBuckets[idx].value += poAmount;
+    }
+
+    categoryMap.set(dept, (categoryMap.get(dept) || 0) + poAmount);
+  }
+
+  // Build categories: top 4 + Others
+  const categoriesSorted = Array.from(categoryMap.entries())
+    .map(([label, amount]) => ({ label, amount }))
+    .sort((a, b) => b.amount - a.amount);
+
+  const total = categoriesSorted.reduce((s, c) => s + c.amount, 0);
+  const top = categoriesSorted.slice(0, 4);
+  const rest = categoriesSorted.slice(4);
+  const othersAmount = rest.reduce((s, c) => s + c.amount, 0);
+
+  const categoriesRaw = othersAmount > 0 ? [...top, { label: 'Others', amount: othersAmount }] : top;
+
+  const categories = categoriesRaw.map((c) => ({
+    label: c.label,
+    amount: c.amount,
+    percent: total > 0 ? Math.round((c.amount / total) * 100) : 0,
+  }));
+
+  sendSuccess(res, {
+    monthlyTrend: monthBuckets,
+    categories,
+  });
+}
+
 // ─── Notifications ───────────────────────────────────────────────────────────
 export async function getNotifications(req: AuthRequest, res: Response): Promise<void> {
   const userId = req.user!.id;

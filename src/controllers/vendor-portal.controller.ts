@@ -10,6 +10,7 @@ import { getERPConnector, getActiveERPName } from '../erp';
 import { initiateApproval } from '../services/approval-workflow.service';
 import {
   notifyVendor,
+  notifyRole,
   markVendorNotificationRead,
   markAllVendorNotificationsRead,
 } from '../services/notification.service';
@@ -20,7 +21,11 @@ export async function vendorListRFQs(req: AuthRequest, res: Response): Promise<v
   const { page, limit, skip } = parsePagination(req.query as Record<string, unknown>);
 
   const invites = await prisma.rFQVendor.findMany({
-    where: { vendorId, status: { not: 'DECLINED' } },
+    where: {
+      vendorId,
+      status: { not: 'DECLINED' },
+      rfq: { status: { in: ['SENT', 'QUOTATIONS_RECEIVED', 'CLOSED', 'CANCELLED'] } },
+    },
     skip,
     take: limit,
     orderBy: { invitationSentAt: 'desc' },
@@ -34,13 +39,71 @@ export async function vendorListRFQs(req: AuthRequest, res: Response): Promise<v
     },
   });
 
-  const result = invites.map((inv) => ({
-    inviteStatus: inv.status,
-    invitationSentAt: inv.invitationSentAt,
-    rfq: inv.rfq,
+  const rfqs = await Promise.all(
+    invites.map(async (inv) => {
+      const myQuotation = await prisma.quotation.findFirst({
+        where: { rfqId: inv.rfqId, vendorId },
+        select: { id: true },
+      });
+      return {
+        ...inv.rfq,
+        inviteStatus: inv.status,
+        invitationSentAt: inv.invitationSentAt,
+        hasSubmittedQuotation: !!myQuotation,
+      };
+    })
+  );
+
+  sendSuccess(res, { rfqs, total: rfqs.length, page, limit });
+}
+
+// ─── List vendor's submitted quotations (history) ─────────────────────────
+export async function vendorListQuotations(req: AuthRequest, res: Response): Promise<void> {
+  const vendorId = req.vendor!.id;
+
+  const quotations = await prisma.quotation.findMany({
+    where: { vendorId },
+    orderBy: { submittedAt: 'desc' },
+    include: {
+      rfq: { select: { id: true, rfqNumber: true, title: true, status: true, closingDate: true } },
+      items: true,
+    },
+  });
+
+  const rfqIds = [...new Set(quotations.map((q) => q.rfqId))];
+  const rfqItems =
+    rfqIds.length > 0
+      ? await prisma.rFQItem.findMany({ where: { rfqId: { in: rfqIds } } })
+      : [];
+  const itemById = new Map(rfqItems.map((i) => [i.id, i]));
+
+  const result = quotations.map((q) => ({
+    id: q.id,
+    rfqId: q.rfqId,
+    vendorId: q.vendorId,
+    totalPrice: Number(q.totalPrice),
+    leadTimeDays: q.leadTimeDays,
+    paymentTerms: q.paymentTerms,
+    score: q.score,
+    status: q.status,
+    submittedAt: q.submittedAt,
+    rfq: q.rfq,
+    items: q.items.map((line) => {
+      const rfqItem = itemById.get(line.rfqItemId);
+      return {
+        id: line.id,
+        rfqItemId: line.rfqItemId,
+        itemName: rfqItem?.itemName || 'Line item',
+        description: rfqItem?.description,
+        quantity: rfqItem?.quantity ?? 0,
+        unit: rfqItem?.unit || 'Pcs',
+        unitPrice: Number(line.unitPrice),
+        totalPrice: Number(line.totalPrice),
+      };
+    }),
   }));
 
-  sendSuccess(res, { rfqs: result, total: result.length, page, limit });
+  sendSuccess(res, { quotations: result, total: result.length });
 }
 
 // ─── Get RFQ Details (Vendor View) ────────────────────────────────────────
@@ -122,15 +185,24 @@ export async function submitQuotation(req: AuthRequest, res: Response): Promise<
     await prisma.rFQ.update({ where: { id: rfqId }, data: { status: 'QUOTATIONS_RECEIVED' } });
   }
 
-  // Notify purchase clerks via SSE
+  const vendorName = quotation.vendor.name;
+  const priceLabel = Number(data.totalPrice).toLocaleString('en-IN');
+
+  // Persisted notifications + SSE for procurement team
+  const adminMsg = `${vendorName} submitted a quotation (₹${priceLabel}) for RFQ ${rfq.rfqNumber} — "${rfq.title}".`;
+  await Promise.all([
+    notifyRole('purchase_clerk', `Quotation received: ${rfq.rfqNumber}`, adminMsg),
+    notifyRole('admin', `Quotation received: ${rfq.rfqNumber}`, adminMsg),
+  ]);
+
   const clerks = await prisma.userRole.findMany({
-    where: { role: { roleName: 'purchase_clerk' } },
+    where: { role: { roleName: { in: ['purchase_clerk', 'admin'] } } },
   });
   clerks.forEach((ur) => {
     sseService.sendToUser(ur.userId, SSE_EVENTS.QUOTATION_RECEIVED, {
       rfqId,
       rfqNumber: rfq.rfqNumber,
-      vendorName: req.vendor!.name,
+      vendorName,
       quotationId: quotation.id,
     });
   });
@@ -229,13 +301,18 @@ export async function vendorGetNotifications(req: AuthRequest, res: Response): P
 
 export async function vendorMarkNotificationRead(req: AuthRequest, res: Response): Promise<void> {
   const notificationId = parseInt(req.params.notificationId);
+  const vendorId = req.vendor!.id;
 
-  try {
-    await markVendorNotificationRead(notificationId);
-    sendSuccess(res, null, 'Notification marked as read');
-  } catch {
+  const row = await prisma.vendorNotification.findFirst({
+    where: { id: notificationId, vendorId },
+  });
+  if (!row) {
     sendError(res, 'Notification not found', 'NOT_FOUND', 404);
+    return;
   }
+
+  await markVendorNotificationRead(notificationId);
+  sendSuccess(res, null, 'Notification marked as read');
 }
 
 export async function vendorMarkAllNotificationsRead(req: AuthRequest, res: Response): Promise<void> {

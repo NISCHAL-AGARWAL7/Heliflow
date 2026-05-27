@@ -101,6 +101,17 @@ export async function authenticateVendor(
   }
 }
 
+// UI role names (seed) + API guard names — both must pass requireRole()
+const ROLE_ALIASES: Record<string, string[]> = {
+  admin: ['admin', 'Super Admin', 'Administrator'],
+  'Super Admin': ['Super Admin', 'admin'],
+  Administrator: ['Administrator', 'admin'],
+  purchase_clerk: ['purchase_clerk', 'Procurement Manager'],
+  'Procurement Manager': ['Procurement Manager', 'purchase_clerk', 'Manager'],
+  finance_approver: ['finance_approver', 'Finance Approver', 'Finance Manager'],
+  'Finance Approver': ['Finance Approver', 'finance_approver'],
+};
+
 // ─── Role Guard ───────────────────────────────────────────────────────────────
 export function requireRole(...roles: string[]) {
   return (req: AuthRequest, res: Response, next: NextFunction): void => {
@@ -108,7 +119,10 @@ export function requireRole(...roles: string[]) {
       sendError(res, 'Unauthorized', 'UNAUTHORIZED', 401);
       return;
     }
-    const hasRole = roles.some((r) => req.user!.roles.includes(r));
+    const allowed = new Set(
+      roles.flatMap((r) => [r, ...(ROLE_ALIASES[r] || [])])
+    );
+    const hasRole = req.user!.roles.some((r) => allowed.has(r));
     if (!hasRole) {
       sendError(res, 'Insufficient permissions', 'FORBIDDEN', 403);
       return;

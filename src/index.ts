@@ -20,6 +20,10 @@ import approvalsRoutes from './routes/approvals.routes';
 import quotationRoutes from './routes/quotation.routes';
 import notificationRoutes from './routes/notification.routes';
 import invoiceRoutes from './routes/invoice.routes';
+import signatureRoutes from './routes/signature.routes';
+import erpRoutes from './routes/erp.routes';
+import { syncSysproToHeliflow } from './erp/syspro/syspro-sync.service';
+import { verifyEmailTransport } from './services/email.service';
 
 // ── Services ────────────────────────────────────────────────────────────────
 import { startScheduler } from './services/scheduler.service';
@@ -59,6 +63,8 @@ app.use('/api/webhooks', webhookRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/approvals', approvalsRoutes);
 app.use('/api/invoices', invoiceRoutes);
+app.use('/api/signatures', signatureRoutes);
+app.use('/api/erp', erpRoutes);
 
 // ── Health Check ────────────────────────────────────────────────────────────
 app.get('/health', (_, res) => {
@@ -83,8 +89,23 @@ app.use((err: Error, req: express.Request, res: express.Response, _next: express
 });
 
 // ── Bootstrap ────────────────────────────────────────────────────────────────
+async function maybeSyncSysproOnStart(): Promise<void> {
+  if (process.env.ACTIVE_ERP !== 'syspro' || process.env.SYSPRO_SYNC_ON_START !== 'true') {
+    return;
+  }
+  try {
+    const result = await syncSysproToHeliflow();
+    logger.info(`✅ SYSPRO mock → Heliflow sync on startup: ${JSON.stringify(result)}`);
+  } catch (err) {
+    logger.warn(`SYSPRO startup sync skipped: ${err instanceof Error ? err.message : String(err)}`);
+  }
+}
+
 async function bootstrap() {
   await connectDB();
+
+  await verifyEmailTransport();
+  await maybeSyncSysproOnStart();
 
   // Start the approval deadline scheduler
   startScheduler();

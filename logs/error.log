@@ -1,3 +1,104 @@
 2026-05-12 11:49:02 [error]: Database connection failed: PrismaClientInitializationError: Can't reach database server at `ep-aged-dew-apb6hnwe-pooler.c-7.us-east-1.aws.neon.tech:5432`
 
 Please make sure your database server is running at `ep-aged-dew-apb6hnwe-pooler.c-7.us-east-1.aws.neon.tech:5432`.
+2026-05-21 13:57:42 [error]: SyntaxError: Expected property name or '}' in JSON at position 1 (line 1 column 2)
+    at JSON.parse (<anonymous>)
+    at parse (D:\WEB DEVELOPMENT COURSE\Heliflow-Client\Heliflow_Client_Backend\node_modules\body-parser\lib\types\json.js:92:19)
+    at D:\WEB DEVELOPMENT COURSE\Heliflow-Client\Heliflow_Client_Backend\node_modules\body-parser\lib\read.js:128:18
+    at AsyncResource.runInAsyncScope (node:async_hooks:214:14)
+    at invokeCallback (D:\WEB DEVELOPMENT COURSE\Heliflow-Client\Heliflow_Client_Backend\node_modules\raw-body\index.js:238:16)
+    at done (D:\WEB DEVELOPMENT COURSE\Heliflow-Client\Heliflow_Client_Backend\node_modules\raw-body\index.js:227:7)
+    at IncomingMessage.onEnd (D:\WEB DEVELOPMENT COURSE\Heliflow-Client\Heliflow_Client_Backend\node_modules\raw-body\index.js:287:7)
+    at IncomingMessage.emit (node:events:519:28)
+    at endReadableNT (node:internal/streams/readable:1698:12)
+    at processTicksAndRejections (node:internal/process/task_queues:90:21)
+2026-05-21 14:29:57 [error]: TypeError: Cannot read properties of undefined (reading 'findMany')
+    at listSignatures (D:\WEB DEVELOPMENT COURSE\Heliflow-Client\Heliflow_Client_Backend\src\controllers\signature.controller.ts:15:47)
+    at Layer.handle [as handle_request] (D:\WEB DEVELOPMENT COURSE\Heliflow-Client\Heliflow_Client_Backend\node_modules\express\lib\router\layer.js:95:5)
+    at next (D:\WEB DEVELOPMENT COURSE\Heliflow-Client\Heliflow_Client_Backend\node_modules\express\lib\router\route.js:149:13)
+    at Route.dispatch (D:\WEB DEVELOPMENT COURSE\Heliflow-Client\Heliflow_Client_Backend\node_modules\express\lib\router\route.js:119:3)
+    at Layer.handle [as handle_request] (D:\WEB DEVELOPMENT COURSE\Heliflow-Client\Heliflow_Client_Backend\node_modules\express\lib\router\layer.js:95:5)
+    at D:\WEB DEVELOPMENT COURSE\Heliflow-Client\Heliflow_Client_Backend\node_modules\express\lib\router\index.js:284:15
+    at Function.process_params (D:\WEB DEVELOPMENT COURSE\Heliflow-Client\Heliflow_Client_Backend\node_modules\express\lib\router\index.js:346:12)
+    at next (D:\WEB DEVELOPMENT COURSE\Heliflow-Client\Heliflow_Client_Backend\node_modules\express\lib\router\index.js:280:10)
+    at authenticateUser (D:\WEB DEVELOPMENT COURSE\Heliflow-Client\Heliflow_Client_Backend\src\middleware\auth.middleware.ts:63:5)
+2026-05-21 14:29:58 [error]: TypeError: Cannot read properties of undefined (reading 'findMany')
+    at listSignatures (D:\WEB DEVELOPMENT COURSE\Heliflow-Client\Heliflow_Client_Backend\src\controllers\signature.controller.ts:15:47)
+    at Layer.handle [as handle_request] (D:\WEB DEVELOPMENT COURSE\Heliflow-Client\Heliflow_Client_Backend\node_modules\express\lib\router\layer.js:95:5)
+    at next (D:\WEB DEVELOPMENT COURSE\Heliflow-Client\Heliflow_Client_Backend\node_modules\express\lib\router\route.js:149:13)
+    at Route.dispatch (D:\WEB DEVELOPMENT COURSE\Heliflow-Client\Heliflow_Client_Backend\node_modules\express\lib\router\route.js:119:3)
+    at Layer.handle [as handle_request] (D:\WEB DEVELOPMENT COURSE\Heliflow-Client\Heliflow_Client_Backend\node_modules\express\lib\router\layer.js:95:5)
+    at D:\WEB DEVELOPMENT COURSE\Heliflow-Client\Heliflow_Client_Backend\node_modules\express\lib\router\index.js:284:15
+    at Function.process_params (D:\WEB DEVELOPMENT COURSE\Heliflow-Client\Heliflow_Client_Backend\node_modules\express\lib\router\index.js:346:12)
+    at next (D:\WEB DEVELOPMENT COURSE\Heliflow-Client\Heliflow_Client_Backend\node_modules\express\lib\router\index.js:280:10)
+    at authenticateUser (D:\WEB DEVELOPMENT COURSE\Heliflow-Client\Heliflow_Client_Backend\src\middleware\auth.middleware.ts:63:5)
+2026-05-24 09:43:41 [error]: Database connection failed: PrismaClientInitializationError: Prisma Client could not locate the Query Engine for runtime "debian-openssl-1.1.x".
+
+This happened because Prisma Client was generated for "windows", but the actual deployment required "debian-openssl-1.1.x".
+Add "debian-openssl-1.1.x" to `binaryTargets` in the "schema.prisma" file and run `prisma generate` after saving it:
+
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "debian-openssl-1.1.x"]
+}
+
+The following locations have been searched:
+  /home/p/HELICAL CONSULTING/Heliflow-2.0/Heliflow_Client_Backend/node_modules/.prisma/client
+  /home/p/HELICAL CONSULTING/Heliflow-2.0/Heliflow_Client_Backend/node_modules/@prisma/client
+  D:\WEB DEVELOPMENT COURSE\Heliflow-Client\Heliflow_Client_Backend\node_modules\@prisma\client
+  /tmp/prisma-engines
+  /home/p/HELICAL CONSULTING/Heliflow-2.0/Heliflow_Client_Backend/prisma
+2026-05-24 09:45:41 [error]: Database connection failed: PrismaClientInitializationError: Prisma Client could not locate the Query Engine for runtime "debian-openssl-1.1.x".
+
+This happened because Prisma Client was generated for "windows", but the actual deployment required "debian-openssl-1.1.x".
+Add "debian-openssl-1.1.x" to `binaryTargets` in the "schema.prisma" file and run `prisma generate` after saving it:
+
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "debian-openssl-1.1.x"]
+}
+
+The following locations have been searched:
+  /home/p/HELICAL CONSULTING/Heliflow-2.0/Heliflow_Client_Backend/node_modules/.prisma/client
+  /home/p/HELICAL CONSULTING/Heliflow-2.0/Heliflow_Client_Backend/node_modules/@prisma/client
+  D:\WEB DEVELOPMENT COURSE\Heliflow-Client\Heliflow_Client_Backend\node_modules\@prisma\client
+  /tmp/prisma-engines
+  /home/p/HELICAL CONSULTING/Heliflow-2.0/Heliflow_Client_Backend/prisma
+2026-05-24 09:46:49 [error]: Database connection failed: PrismaClientInitializationError: Prisma Client could not locate the Query Engine for runtime "debian-openssl-1.1.x".
+
+This happened because Prisma Client was generated for "windows", but the actual deployment required "debian-openssl-1.1.x".
+Add "debian-openssl-1.1.x" to `binaryTargets` in the "schema.prisma" file and run `prisma generate` after saving it:
+
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "debian-openssl-1.1.x"]
+}
+
+The following locations have been searched:
+  /home/p/HELICAL CONSULTING/Heliflow-2.0/Heliflow_Client_Backend/node_modules/.prisma/client
+  /home/p/HELICAL CONSULTING/Heliflow-2.0/Heliflow_Client_Backend/node_modules/@prisma/client
+  D:\WEB DEVELOPMENT COURSE\Heliflow-Client\Heliflow_Client_Backend\node_modules\@prisma\client
+  /tmp/prisma-engines
+  /home/p/HELICAL CONSULTING/Heliflow-2.0/Heliflow_Client_Backend/prisma
+2026-05-24 09:48:38 [error]: Database connection failed: PrismaClientInitializationError: Prisma Client could not locate the Query Engine for runtime "debian-openssl-1.1.x".
+
+This happened because Prisma Client was generated for "windows", but the actual deployment required "debian-openssl-1.1.x".
+Add "debian-openssl-1.1.x" to `binaryTargets` in the "schema.prisma" file and run `prisma generate` after saving it:
+
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "debian-openssl-1.1.x"]
+}
+
+The following locations have been searched:
+  /home/p/HELICAL CONSULTING/Heliflow-2.0/Heliflow_Client_Backend/node_modules/.prisma/client
+  /home/p/HELICAL CONSULTING/Heliflow-2.0/Heliflow_Client_Backend/node_modules/@prisma/client
+  D:\WEB DEVELOPMENT COURSE\Heliflow-Client\Heliflow_Client_Backend\node_modules\@prisma\client
+  /tmp/prisma-engines
+  /home/p/HELICAL CONSULTING/Heliflow-2.0/Heliflow_Client_Backend/prisma
+2026-05-27 06:22:12 [error]: Database connection failed: PrismaClientInitializationError: Can't reach database server at `ep-aged-dew-apb6hnwe-pooler.c-7.us-east-1.aws.neon.tech:5432`
+
+Please make sure your database server is running at `ep-aged-dew-apb6hnwe-pooler.c-7.us-east-1.aws.neon.tech:5432`.
+2026-05-27 06:22:54 [error]: Database connection failed: PrismaClientInitializationError: Can't reach database server at `ep-aged-dew-apb6hnwe-pooler.c-7.us-east-1.aws.neon.tech:5432`
+
+Please make sure your database server is running at `ep-aged-dew-apb6hnwe-pooler.c-7.us-east-1.aws.neon.tech:5432`.

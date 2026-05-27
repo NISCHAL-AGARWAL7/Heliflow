@@ -7,9 +7,11 @@ import { generateUserToken } from '../middleware/auth.middleware';
 import { createAuditEntry } from '../middleware/audit.middleware';
 import { AuthRequest } from '../types';
 import { logger } from '../utils/logger';
+import { getMergedPermissionsForUser } from '../utils/user-permissions';
 
 // ─── Helper: format user for frontend AuthResponse ──────────────────────────
-function formatUserResponse(user: any, roles: string[], token: string) {
+async function formatUserResponse(user: any, roles: string[], token: string) {
+  const permissions = await getMergedPermissionsForUser(user.id, roles);
   return {
     user: {
       id: user.id,
@@ -25,6 +27,7 @@ function formatUserResponse(user: any, roles: string[], token: string) {
     },
     token,
     roles,
+    permissions,
   };
 }
 
@@ -66,7 +69,7 @@ export async function userLogin(req: Request, res: Response): Promise<void> {
   await createAuditEntry(user.id, 'USER_LOGIN', 'AUTH');
 
   // Return { user, token, roles } directly — frontend expects this exact shape
-  res.json(formatUserResponse(user, roles, token));
+  res.json(await formatUserResponse(user, roles, token));
 }
 
 // ─── Logout ─────────────────────────────────────────────────────────────────
@@ -95,7 +98,7 @@ export async function getMe(req: AuthRequest, res: Response): Promise<void> {
   const token = req.headers.authorization?.split(' ')[1] || '';
 
   // Return { user, token, roles } — same shape as login response
-  res.json(formatUserResponse(user, roles, token));
+  res.json(await formatUserResponse(user, roles, token));
 }
 
 // ─── Register ───────────────────────────────────────────────────────────────
@@ -150,7 +153,7 @@ export async function userRegister(req: Request, res: Response): Promise<void> {
 
   await createAuditEntry(user.id, 'USER_REGISTERED', 'AUTH');
 
-  res.status(201).json(formatUserResponse(user, roles, token));
+  res.status(201).json(await formatUserResponse(user, roles, token));
 }
 
 // ─── Seed Demo Users ────────────────────────────────────────────────────────
@@ -162,8 +165,12 @@ export async function seedDemoUsers(_req: Request, res: Response): Promise<void>
 
   const DEMO_ROLES = [
     { roleName: 'Super Admin', description: 'Full system access with all permissions enabled.', isSystem: true },
-    { roleName: 'Procurement Manager', description: 'Procurement workflow management.', isSystem: false },
-    { roleName: 'Finance Approver', description: 'Financial review and approval authority.', isSystem: false },
+    { roleName: 'admin', description: 'API admin role (matches route guards).', isSystem: true },
+    { roleName: 'purchase_clerk', description: 'Procurement clerk (matches route guards).', isSystem: false },
+    { roleName: 'finance_approver', description: 'Finance approval (matches route guards).', isSystem: false },
+    { roleName: 'finance_manager', description: 'Finance manager (invoice posting).', isSystem: false },
+    { roleName: 'Procurement Manager', description: 'Procurement workflow management (UI).', isSystem: false },
+    { roleName: 'Finance Approver', description: 'Financial review and approval authority (UI).', isSystem: false },
     { roleName: 'Vendor', description: 'Vendor portal access.', isSystem: false },
     { roleName: 'Administrator', description: 'System administration capabilities.', isSystem: true },
     { roleName: 'Manager', description: 'Department management with approval workflows.', isSystem: false },
@@ -171,9 +178,9 @@ export async function seedDemoUsers(_req: Request, res: Response): Promise<void>
   ];
 
   const DEMO_USERS = [
-    { username: 'admin', email: 'admin@heliflow.com', password: 'admin123', fullName: 'System Administrator', companyCode: 'HFL', department: 'IT', phone: '+91-9876543210', roleName: 'Super Admin' },
-    { username: 'procurement', email: 'procurement@heliflow.com', password: 'proc123', fullName: 'Procurement Manager', companyCode: 'HFL', department: 'Supply Chain', phone: '+91-9876543211', roleName: 'Procurement Manager' },
-    { username: 'finance', email: 'finance@heliflow.com', password: 'fin123', fullName: 'Finance Approver', companyCode: 'HFL', department: 'Finance', phone: '+91-9876543212', roleName: 'Finance Approver' },
+    { username: 'admin', email: 'admin@heliflow.com', password: 'admin123', fullName: 'System Administrator', companyCode: 'HFL', department: 'IT', phone: '+91-9876543210', roleName: 'Super Admin', apiRole: 'admin' },
+    { username: 'procurement', email: 'procurement@heliflow.com', password: 'proc123', fullName: 'Procurement Manager', companyCode: 'HFL', department: 'Supply Chain', phone: '+91-9876543211', roleName: 'Procurement Manager', apiRole: 'purchase_clerk' },
+    { username: 'finance', email: 'finance@heliflow.com', password: 'fin123', fullName: 'Finance Approver', companyCode: 'HFL', department: 'Finance', phone: '+91-9876543212', roleName: 'Finance Approver', apiRole: 'finance_approver' },
     { username: 'vendor1', email: 'vendor1@acmetech.com', password: 'vendor123', fullName: 'Acme Tech Solutions', companyCode: 'ACME', department: 'Sales', phone: '+91-8765432100', roleName: 'Vendor' },
     { username: 'vendor2', email: 'vendor2@globalsupply.com', password: 'vendor123', fullName: 'Global Supply Corp', companyCode: 'GSC', department: 'Business Development', phone: '+91-8765432101', roleName: 'Vendor' },
     { username: 'vendor3', email: 'vendor3@qualityparts.com', password: 'vendor123', fullName: 'Quality Parts Ltd', companyCode: 'QPL', department: 'Operations', phone: '+91-8765432102', roleName: 'Vendor' },
@@ -207,12 +214,20 @@ export async function seedDemoUsers(_req: Request, res: Response): Promise<void>
       }
     }
 
-    // Seed users
+    // Seed users (UI role + API role for route guards)
     for (const u of DEMO_USERS) {
       const existing = await prisma.user.findUnique({ where: { username: u.username } });
+      const roleNames = [u.roleName, ...(u.apiRole && u.apiRole !== u.roleName ? [u.apiRole] : [])];
+      const roles = await Promise.all(
+        roleNames.map((rn) => prisma.role.findUnique({ where: { roleName: rn } }))
+      );
+      const validRoles = roles.filter(Boolean);
+
       if (!existing) {
-        const role = await prisma.role.findUnique({ where: { roleName: u.roleName } });
-        if (!role) { results.push(`Skip ${u.username}: role ${u.roleName} not found`); continue; }
+        if (validRoles.length === 0) {
+          results.push(`Skip ${u.username}: roles not found`);
+          continue;
+        }
 
         const passwordHash = await bcrypt.hash(u.password, 12);
         await prisma.user.create({
@@ -224,12 +239,25 @@ export async function seedDemoUsers(_req: Request, res: Response): Promise<void>
             companyCode: u.companyCode,
             department: u.department,
             phone: u.phone,
-            userRoles: { create: { roleId: role.id } },
+            userRoles: {
+              create: validRoles.map((role) => ({ roleId: role!.id })),
+            },
           },
         });
-        results.push(`Created user: ${u.username} (${u.roleName})`);
+        results.push(`Created user: ${u.username} (${roleNames.join(', ')})`);
       } else {
-        results.push(`User exists: ${u.username}`);
+        for (const role of validRoles) {
+          const has = await prisma.userRole.findFirst({
+            where: { userId: existing.id, roleId: role!.id },
+          });
+          if (!has) {
+            await prisma.userRole.create({
+              data: { userId: existing.id, roleId: role!.id },
+            });
+            results.push(`Added role ${role!.roleName} to ${u.username}`);
+          }
+        }
+        if (validRoles.length) results.push(`User exists: ${u.username}`);
       }
     }
 
