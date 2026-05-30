@@ -12,6 +12,7 @@ exports.generateVendorToken = generateVendorToken;
 const jsonwebtoken_1 = __importDefault(require("jsonwebtoken"));
 const prisma_1 = require("../utils/prisma");
 const response_1 = require("../utils/response");
+const db_errors_1 = require("../utils/db-errors");
 // ─── Internal User Auth ─────────────────────────────────────────────────────
 async function authenticateUser(req, res, next) {
     const authHeader = req.headers.authorization;
@@ -50,7 +51,11 @@ async function authenticateUser(req, res, next) {
         };
         next();
     }
-    catch {
+    catch (err) {
+        if ((0, db_errors_1.isDatabaseConnectionError)(err)) {
+            (0, response_1.sendError)(res, (0, db_errors_1.databaseUnavailableMessage)(), 'DATABASE_UNAVAILABLE', 503);
+            return;
+        }
         (0, response_1.sendError)(res, 'Invalid or expired token', 'UNAUTHORIZED', 401);
     }
 }
@@ -76,15 +81,23 @@ async function authenticateVendor(req, res, next) {
         req.vendor = { id: vendor.id, email: vendor.email, name: vendor.name };
         next();
     }
-    catch {
+    catch (err) {
+        if ((0, db_errors_1.isDatabaseConnectionError)(err)) {
+            (0, response_1.sendError)(res, (0, db_errors_1.databaseUnavailableMessage)(), 'DATABASE_UNAVAILABLE', 503);
+            return;
+        }
         (0, response_1.sendError)(res, 'Invalid or expired token', 'UNAUTHORIZED', 401);
     }
 }
 // UI role names (seed) + API guard names — both must pass requireRole()
 const ROLE_ALIASES = {
     admin: ['admin', 'Super Admin', 'Administrator'],
+    'Super Admin': ['Super Admin', 'admin'],
+    Administrator: ['Administrator', 'admin'],
     purchase_clerk: ['purchase_clerk', 'Procurement Manager'],
+    'Procurement Manager': ['Procurement Manager', 'purchase_clerk', 'Manager'],
     finance_approver: ['finance_approver', 'Finance Approver', 'Finance Manager'],
+    'Finance Approver': ['Finance Approver', 'finance_approver'],
 };
 // ─── Role Guard ───────────────────────────────────────────────────────────────
 function requireRole(...roles) {
@@ -119,14 +132,20 @@ async function authenticateMagicLink(req, res, next) {
         req.vendor = { id: vendor.id, email: vendor.email, name: vendor.name };
         next();
     }
-    catch {
+    catch (err) {
+        if ((0, db_errors_1.isDatabaseConnectionError)(err)) {
+            (0, response_1.sendError)(res, (0, db_errors_1.databaseUnavailableMessage)(), 'DATABASE_UNAVAILABLE', 503);
+            return;
+        }
         (0, response_1.sendError)(res, 'Invalid or expired magic link', 'LINK_EXPIRED', 401);
     }
 }
 function generateUserToken(userId, roles) {
-    return jsonwebtoken_1.default.sign({ sub: userId, type: 'user', roles }, process.env.JWT_SECRET, { expiresIn: process.env.JWT_EXPIRES_IN || '7d' });
+    const expiresIn = (process.env.JWT_EXPIRES_IN || '7d');
+    return jsonwebtoken_1.default.sign({ sub: userId, type: 'user', roles }, process.env.JWT_SECRET, { expiresIn });
 }
 function generateVendorToken(vendorId, rfqId) {
-    return jsonwebtoken_1.default.sign({ sub: vendorId, type: 'vendor', rfqId }, process.env.VENDOR_JWT_SECRET, { expiresIn: process.env.VENDOR_JWT_EXPIRES_IN || '24h' });
+    const expiresIn = (process.env.VENDOR_JWT_EXPIRES_IN || '24h');
+    return jsonwebtoken_1.default.sign({ sub: vendorId, type: 'vendor', rfqId }, process.env.VENDOR_JWT_SECRET, { expiresIn });
 }
 //# sourceMappingURL=auth.middleware.js.map

@@ -20,12 +20,13 @@ const approval_workflow_service_1 = require("../services/approval-workflow.servi
 const VENDOR_PORTAL = process.env.VENDOR_PORTAL_URL || 'http://localhost:5174';
 // ─── Create Purchase Order ──────────────────────────────────────────────────
 async function createPurchaseOrder(req, res) {
-    const { data, errors } = (0, validators_1.validate)(validators_1.createPOSchema, req.body);
-    if (errors) {
-        (0, response_1.sendError)(res, errors, 'VALIDATION_ERROR');
+    const parsed = (0, validators_1.validate)(validators_1.createPOSchema, req.body);
+    if (!parsed.ok) {
+        (0, response_1.sendError)(res, parsed.errors, 'VALIDATION_ERROR');
         return;
     }
-    const validData = data;
+    const data = parsed.data;
+    const validData = parsed.data;
     const rfq = await prisma_1.prisma.rFQ.findUnique({
         where: { id: validData.rfqId },
         include: {
@@ -282,12 +283,13 @@ async function getPurchaseOrder(req, res) {
 }
 // ─── Update PO Status ────────────────────────────────────────────────────────
 async function updatePOStatus(req, res) {
-    const { data, errors } = (0, validators_1.validate)(validators_1.updatePOStatusSchema, req.body);
-    if (errors) {
-        (0, response_1.sendError)(res, errors, 'VALIDATION_ERROR');
+    const parsed = (0, validators_1.validate)(validators_1.updatePOStatusSchema, req.body);
+    if (!parsed.ok) {
+        (0, response_1.sendError)(res, parsed.errors, 'VALIDATION_ERROR');
         return;
     }
-    const validatedData = data;
+    const data = parsed.data;
+    const validatedData = parsed.data;
     const updated = await prisma_1.prisma.purchaseOrder.update({
         where: { id: parseInt(req.params.poId) },
         data: { status: validatedData.status },

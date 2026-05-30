@@ -11,8 +11,10 @@ import { initiateApproval } from '../services/approval-workflow.service';
 import {
   notifyVendor,
   notifyRole,
+  notifyProcurementTeam,
   markVendorNotificationRead,
   markAllVendorNotificationsRead,
+  deleteAllVendorNotifications,
 } from '../services/notification.service';
 
 // ─── List RFQs for Vendor ─────────────────────────────────────────────────
@@ -20,41 +22,48 @@ export async function vendorListRFQs(req: AuthRequest, res: Response): Promise<v
   const vendorId = req.vendor!.id;
   const { page, limit, skip } = parsePagination(req.query as Record<string, unknown>);
 
-  const invites = await prisma.rFQVendor.findMany({
-    where: {
-      vendorId,
-      status: { not: 'DECLINED' },
-      rfq: { status: { in: ['SENT', 'QUOTATIONS_RECEIVED', 'CLOSED', 'CANCELLED'] } },
-    },
-    skip,
-    take: limit,
-    orderBy: { invitationSentAt: 'desc' },
-    include: {
-      rfq: {
-        include: {
-          items: true,
-          _count: { select: { quotations: true } },
+  const inviteWhere = {
+    vendorId,
+    status: { not: 'DECLINED' },
+    rfq: { status: { in: ['SENT', 'QUOTATIONS_RECEIVED', 'CLOSED', 'CANCELLED'] } },
+  };
+
+  const [invites, total] = await Promise.all([
+    prisma.rFQVendor.findMany({
+      where: inviteWhere,
+      skip,
+      take: limit,
+      orderBy: { invitationSentAt: 'desc' },
+      include: {
+        rfq: {
+          include: {
+            items: true,
+            _count: { select: { quotations: true } },
+          },
         },
       },
-    },
-  });
+    }),
+    prisma.rFQVendor.count({ where: inviteWhere }),
+  ]);
 
-  const rfqs = await Promise.all(
-    invites.map(async (inv) => {
-      const myQuotation = await prisma.quotation.findFirst({
-        where: { rfqId: inv.rfqId, vendorId },
-        select: { id: true },
-      });
-      return {
-        ...inv.rfq,
-        inviteStatus: inv.status,
-        invitationSentAt: inv.invitationSentAt,
-        hasSubmittedQuotation: !!myQuotation,
-      };
-    })
-  );
+  const rfqIds = invites.map((inv) => inv.rfqId);
+  const submittedQuotations =
+    rfqIds.length > 0
+      ? await prisma.quotation.findMany({
+          where: { vendorId, rfqId: { in: rfqIds } },
+          select: { rfqId: true },
+        })
+      : [];
+  const submittedRfqIds = new Set(submittedQuotations.map((q) => q.rfqId));
 
-  sendSuccess(res, { rfqs, total: rfqs.length, page, limit });
+  const rfqs = invites.map((inv) => ({
+    ...inv.rfq,
+    inviteStatus: inv.status,
+    invitationSentAt: inv.invitationSentAt,
+    hasSubmittedQuotation: submittedRfqIds.has(inv.rfqId),
+  }));
+
+  sendSuccess(res, { rfqs, total, page, limit });
 }
 
 // ─── List vendor's submitted quotations (history) ─────────────────────────
@@ -135,8 +144,10 @@ export async function vendorGetRFQ(req: AuthRequest, res: Response): Promise<voi
 
 // ─── Submit Quotation ─────────────────────────────────────────────────────
 export async function submitQuotation(req: AuthRequest, res: Response): Promise<void> {
-  const { data, errors } = validate(submitQuotationSchema, req.body);
-  if (errors) { sendError(res, errors, 'VALIDATION_ERROR'); return; }
+  const parsed = validate(submitQuotationSchema, req.body);
+  if (!parsed.ok) { sendError(res, parsed.errors, 'VALIDATION_ERROR'); return; }
+
+  const data = parsed.data;
 
   const vendorId = req.vendor!.id;
   const rfqId = parseInt(req.params.rfqId);
@@ -227,8 +238,10 @@ export async function submitQuotation(req: AuthRequest, res: Response): Promise<
 
 // ─── Update Quotation ─────────────────────────────────────────────────────
 export async function updateQuotation(req: AuthRequest, res: Response): Promise<void> {
-  const { data, errors } = validate(submitQuotationSchema, req.body);
-  if (errors) { sendError(res, errors, 'VALIDATION_ERROR'); return; }
+  const parsed = validate(submitQuotationSchema, req.body);
+  if (!parsed.ok) { sendError(res, parsed.errors, 'VALIDATION_ERROR'); return; }
+
+  const data = parsed.data;
 
   const vendorId = req.vendor!.id;
   const rfqId = parseInt(req.params.rfqId);
@@ -320,3 +333,231 @@ export async function vendorMarkAllNotificationsRead(req: AuthRequest, res: Resp
   await markAllVendorNotificationsRead(vendorId);
   sendSuccess(res, null, 'All notifications marked as read');
 }
+
+export async function vendorDeleteAllNotifications(req: AuthRequest, res: Response): Promise<void> {
+  const vendorId = req.vendor!.id;
+  await deleteAllVendorNotifications(vendorId);
+  sendSuccess(res, null, 'All notifications deleted');
+}
+
+// ─── Vendor Profile (self) ────────────────────────────────────────────────
+export async function vendorGetProfile(req: AuthRequest, res: Response): Promise<void> {
+  const vendorId = req.vendor!.id;
+
+  const vendor = await prisma.vendor.findUnique({
+    where: { id: vendorId },
+    include: {
+      performance: true,
+      documents: {
+        orderBy: { createdAt: 'desc' },
+        select: {
+          id: true,
+          documentType: true,
+          originalName: true,
+          status: true,
+          uploadedAt: true,
+          verifiedAt: true,
+          rejectionReason: true,
+        },
+      },
+    },
+  });
+
+  if (!vendor) {
+    sendError(res, 'Vendor not found', 'NOT_FOUND', 404);
+    return;
+  }
+
+  // Compute performance from quotations + orders
+  const [quotationStats, orderStats] = await Promise.all([
+    prisma.quotation.groupBy({
+      by: ['status'],
+      where: { vendorId },
+      _count: { id: true },
+    }),
+    prisma.purchaseOrder.groupBy({
+      by: ['status'],
+      where: { vendorId },
+      _count: { id: true },
+    }),
+  ]);
+
+  const totalQuotations = quotationStats.reduce((sum, s) => sum + s._count.id, 0);
+  const acceptedQuotations = quotationStats
+    .filter((s) => s.status === 'ACCEPTED' || s.status === 'APPROVED')
+    .reduce((sum, s) => sum + s._count.id, 0);
+  const winRate = totalQuotations > 0 ? Math.round((acceptedQuotations / totalQuotations) * 100) : 0;
+
+  const totalOrders = orderStats.reduce((sum, s) => sum + s._count.id, 0);
+  const deliveredOrders = orderStats
+    .filter((s) => s.status === 'DELIVERED')
+    .reduce((sum, s) => sum + s._count.id, 0);
+
+  const profile = {
+    company: {
+      name: vendor.name,
+      email: vendor.email,
+      phone: vendor.phone,
+      address: vendor.address,
+      location: vendor.location,
+      website: vendor.website,
+      category: vendor.category,
+      contactPerson: vendor.contactPerson,
+      gstNumber: vendor.gstNumber,
+      panNumber: vendor.panNumber,
+      status: vendor.status,
+      isActive: vendor.isActive,
+      createdAt: vendor.createdAt,
+    },
+    banking: {
+      bankName: vendor.bankName,
+      bankBranch: vendor.bankBranch,
+      bankAccountNumber: vendor.bankAccountNumber ? `●●●●●●●●${vendor.bankAccountNumber.slice(-4)}` : null,
+      bankIfscCode: vendor.bankIfscCode,
+    },
+    documents: vendor.documents.map((doc) => ({
+      id: doc.id,
+      name: doc.originalName,
+      type: doc.documentType,
+      status: doc.status.toLowerCase() as 'pending' | 'verified' | 'rejected',
+      uploadedAt: doc.uploadedAt,
+      verifiedAt: doc.verifiedAt,
+      rejectionReason: doc.rejectionReason,
+    })),
+    performance: {
+      avgQuality: vendor.performance?.avgQuality ?? 0,
+      avgDelivery: vendor.performance?.avgDelivery ?? 0,
+      avgPriceScore: vendor.performance?.avgPriceScore ?? 0,
+      overallScore: vendor.performance?.overallScore ?? 0,
+      quotationWinRate: winRate,
+      totalQuotations,
+      totalOrders,
+      deliveredOrders,
+    },
+  };
+
+  sendSuccess(res, profile);
+}
+
+// ─── Update Banking Details ───────────────────────────────────────────────
+export async function vendorUpdateBanking(req: AuthRequest, res: Response): Promise<void> {
+  const vendorId = req.vendor!.id;
+  const { bankName, bankBranch, bankAccountNumber, bankIfscCode } = req.body as Record<string, string>;
+
+  await prisma.vendor.update({
+    where: { id: vendorId },
+    data: {
+      bankName: bankName?.trim() || null,
+      bankBranch: bankBranch?.trim() || null,
+      bankAccountNumber: bankAccountNumber?.trim() || null,
+      bankIfscCode: bankIfscCode?.trim() || null,
+    },
+  });
+
+  const vendor = await prisma.vendor.findUnique({ where: { id: vendorId }, select: { name: true } });
+
+  // Notify admin/clerks that vendor updated banking details
+  await notifyProcurementTeam(
+    'Vendor Banking Details Updated',
+    `${vendor?.name || 'A vendor'} updated their banking information. Please review.`
+  );
+
+  // SSE push to admin dashboard
+  sseService.broadcast(SSE_EVENTS.NOTIFICATION, {
+    vendorId,
+    vendorName: vendor?.name,
+    field: 'banking',
+  });
+
+  sendSuccess(res, null, 'Banking details updated');
+}
+
+// ─── Upload Document (Authenticated Vendor) ───────────────────────────────
+export async function vendorUploadDocument(req: AuthRequest, res: Response): Promise<void> {
+  const vendorId = req.vendor!.id;
+  const file = (req as AuthRequest & { file?: Express.Multer.File }).file;
+  const documentType = (req.body.documentType as string)?.trim() || 'Other';
+
+  if (!file || file.size === 0) {
+    sendError(res, 'Please choose a file to upload', 'NO_FILE', 400);
+    return;
+  }
+
+  // Check Cloudinary config
+  if (!process.env.CLOUDINARY_CLOUD_NAME || !process.env.CLOUDINARY_API_KEY || !process.env.CLOUDINARY_API_SECRET) {
+    sendError(res, 'Document storage is not configured. Contact admin.', 'STORAGE_NOT_CONFIGURED', 503);
+    return;
+  }
+
+  const allowedTypes = new Set([
+    'application/pdf',
+    'image/jpeg', 'image/png', 'image/webp',
+    'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    'application/vnd.ms-excel', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  ]);
+
+  if (!allowedTypes.has(file.mimetype)) {
+    sendError(res, 'File type not supported. Use PDF, JPG, PNG, DOCX, XLS, or XLSX.', 'INVALID_FILE', 400);
+    return;
+  }
+
+  // Dynamic import to avoid circular deps
+  const { uploadBufferToCloudinary } = await import('../services/cloudinary.service');
+  const { v4: uuidv4 } = await import('uuid');
+  const path = await import('path');
+
+  const ext = path.extname(file.originalname).toLowerCase() || '.bin';
+  const publicId = `${Date.now()}-${uuidv4()}`;
+  const fileName = `${publicId}${ext}`;
+
+  let uploadResult;
+  try {
+    uploadResult = await uploadBufferToCloudinary({
+      buffer: file.buffer,
+      mimeType: file.mimetype,
+      folder: `heliflow/vendor-documents/${vendorId}`,
+      publicId,
+    });
+  } catch (err) {
+    sendError(res, err instanceof Error ? err.message : 'Upload failed', 'UPLOAD_FAILED', 502);
+    return;
+  }
+
+  const doc = await prisma.vendorDocument.create({
+    data: {
+      vendorId,
+      documentType,
+      originalName: file.originalname,
+      fileName,
+      storagePath: uploadResult.publicId,
+      publicUrl: uploadResult.publicUrl,
+      mimeType: file.mimetype,
+      fileSize: uploadResult.bytes || file.size,
+      status: 'PENDING',
+    },
+  });
+
+  const vendor = await prisma.vendor.findUnique({ where: { id: vendorId }, select: { name: true } });
+
+  // Notify admin to review/verify the document
+  await notifyProcurementTeam(
+    'New Vendor Document Uploaded',
+    `${vendor?.name || 'A vendor'} uploaded "${documentType}" — please verify in Onboarding Queue.`
+  );
+
+  sseService.broadcast(SSE_EVENTS.NOTIFICATION, {
+    vendorId,
+    vendorName: vendor?.name,
+    field: 'document',
+    documentType,
+  });
+
+  sendSuccess(res, {
+    id: doc.id,
+    name: doc.originalName,
+    type: doc.documentType,
+    status: 'pending',
+    uploadedAt: doc.uploadedAt,
+  }, 'Document uploaded — pending admin verification');
+}
+

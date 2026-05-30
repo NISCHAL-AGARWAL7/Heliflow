@@ -4,6 +4,8 @@ exports.sendSuccess = sendSuccess;
 exports.sendError = sendError;
 exports.generateRFQNumber = generateRFQNumber;
 exports.generatePONumber = generatePONumber;
+exports.generatePaymentNumber = generatePaymentNumber;
+exports.generateSONumber = generateSONumber;
 exports.generateTempPassword = generateTempPassword;
 exports.parsePagination = parsePagination;
 function sendSuccess(res, data, message, statusCode = 200) {
@@ -25,6 +27,18 @@ function generatePONumber() {
     const ymd = `${date.getFullYear()}${String(date.getMonth() + 1).padStart(2, '0')}${String(date.getDate()).padStart(2, '0')}`;
     const rand = Math.floor(1000 + Math.random() * 9000);
     return `PO-${ymd}-${rand}`;
+}
+function generatePaymentNumber() {
+    const date = new Date();
+    const ymd = `${date.getFullYear()}${String(date.getMonth() + 1).padStart(2, '0')}${String(date.getDate()).padStart(2, '0')}`;
+    const rand = Math.floor(1000 + Math.random() * 9000);
+    return `PAY-${ymd}-${rand}`;
+}
+function generateSONumber() {
+    const date = new Date();
+    const ymd = `${date.getFullYear()}${String(date.getMonth() + 1).padStart(2, '0')}${String(date.getDate()).padStart(2, '0')}`;
+    const rand = Math.floor(1000 + Math.random() * 9000);
+    return `SO-${ymd}-${rand}`;
 }
 function generateTempPassword(length = 12) {
     const chars = 'ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789!@#$%';

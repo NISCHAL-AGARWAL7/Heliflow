@@ -33,7 +33,13 @@ model User {
   createdApprovals RequestApproval[] @relation("RequestCreator")
   signatures         Signature[]
   documentSignatures DocumentSignature[]
+  createdPayments    Payment[] @relation("PaymentCreator")
+  createdSalesOrders SalesOrder[] @relation("SalesOrderCreator")
+  verifiedVendorDocuments VendorDocument[]
+  userDocuments         UserDocument[] @relation("UserDocuments")
+  uploadedUserDocuments UserDocument[] @relation("UserDocumentUploader")
 
+  @@index([isActive])
   @@map("users")
 }
 
@@ -68,6 +74,8 @@ model UserRole {
   role   Role @relation(fields: [roleId], references: [id])
 
   @@unique([userId, roleId])
+  @@index([userId])
+  @@index([roleId])
 }
 
 model Session {
@@ -77,6 +85,8 @@ model Session {
   expiresAt DateTime
   createdAt DateTime @default(now())
   user      User     @relation(fields: [userId], references: [id])
+
+  @@index([userId])
 }
 
 model RFQ {
@@ -103,6 +113,9 @@ model RFQ {
   vendors           RFQVendor[]
   quotations        Quotation[]
   purchaseOrders    PurchaseOrder[]
+
+  @@index([status, createdAt])
+  @@index([createdBy, status])
 }
 
 model RFQItem {
@@ -114,6 +127,8 @@ model RFQItem {
   unit         String?
   expectedDate DateTime?
   rfq          RFQ       @relation(fields: [rfqId], references: [id])
+
+  @@index([rfqId])
 }
 
 model RFQVendor {
@@ -128,12 +143,26 @@ model RFQVendor {
   vendor               Vendor    @relation(fields: [vendorId], references: [id])
 
   @@unique([rfqId, vendorId])
+  @@index([vendorId, status])
 }
 
 model Vendor {
   id                    Int       @id @default(autoincrement())
   name                  String
   email                 String    @unique
+  phone                 String?   @db.VarChar(30)
+  contactPerson         String?   @db.VarChar(200)
+  category              String?   @db.VarChar(100)
+  location              String?   @db.VarChar(200)
+  website               String?   @db.VarChar(200)
+  address               String?   @db.VarChar(500)
+  gstNumber             String?   @map("gst_number") @db.VarChar(30)
+  panNumber             String?   @map("pan_number") @db.VarChar(20)
+  bankName              String?   @map("bank_name") @db.VarChar(200)
+  bankAccountNumber     String?   @map("bank_account_number") @db.VarChar(60)
+  bankIfscCode          String?   @map("bank_ifsc_code") @db.VarChar(20)
+  bankBranch            String?   @map("bank_branch") @db.VarChar(200)
+  onboardingNotes       String?   @map("onboarding_notes") @db.Text
   createdBy             Int
   isActive              Boolean   @default(false)
   status                String    @default("PENDING_APPROVAL")
@@ -155,6 +184,12 @@ model Vendor {
   purchaseOrders      PurchaseOrder[]
   vendorNotifications VendorNotification[]
   invoices            Invoice[]
+  payments            Payment[]
+  documents           VendorDocument[]
+
+  @@index([status, hasAcceptedInvitation])
+  @@index([isActive])
+  @@index([createdAt])
 }
 
 model VendorPerformance {
@@ -191,6 +226,11 @@ model Quotation {
   vendor        Vendor          @relation(fields: [vendorId], references: [id])
   items         QuotationItem[]
   selectedForRFQ RFQ[]          @relation("SelectedQuotation")
+
+  @@index([rfqId, submittedAt])
+  @@index([status, submittedAt])
+  @@index([vendorId, submittedAt])
+  @@index([vendorId, rfqId])
 }
 
 model QuotationItem {
@@ -200,6 +240,9 @@ model QuotationItem {
   unitPrice   Decimal @db.Decimal(15, 2)
   totalPrice  Decimal @db.Decimal(15, 2)
   quotation   Quotation @relation(fields: [quotationId], references: [id])
+
+  @@index([quotationId])
+  @@index([rfqItemId])
 }
 
 model PurchaseOrder {
@@ -221,6 +264,10 @@ model PurchaseOrder {
   infoCopies VendorsOnPOInfoCopy[]
   invoices   Invoice[]
   grns       GoodsReceivedNote[]
+
+  @@index([status, createdAt])
+  @@index([vendorId, status])
+  @@index([rfqId])
 }
 
 model VendorsOnPOInfoCopy {
@@ -243,6 +290,8 @@ model ApprovalLevel {
   maxValue         Decimal?          @db.Decimal(15, 2) @map("max_value")
   createdAt        DateTime          @default(now()) @map("created_at")
   requestApprovals RequestApproval[]
+
+  @@index([module])
 }
 
 model RequestApproval {
@@ -261,6 +310,10 @@ model RequestApproval {
   level     ApprovalLevel @relation(fields: [levelId], references: [id])
   approver  User?         @relation("RequestApprover", fields: [approverId], references: [id])
   createdBy User?         @relation("RequestCreator", fields: [createdById], references: [id])
+
+  @@index([status, createdAt])
+  @@index([module, referenceId])
+  @@index([levelId, status])
 }
 
 model VendorNotification {
@@ -274,6 +327,7 @@ model VendorNotification {
   createdAt DateTime @default(now()) @map("created_at")
   vendor    Vendor   @relation(fields: [vendorId], references: [id])
 
+  @@index([vendorId, isRead, createdAt])
   @@map("vendor_notifications")
 }
 
@@ -285,6 +339,8 @@ model Notification {
   isRead    Boolean  @default(false)
   createdAt DateTime @default(now())
   user      User     @relation(fields: [userId], references: [id])
+
+  @@index([userId, isRead, createdAt])
 }
 
 model AuditTrail {
@@ -294,6 +350,8 @@ model AuditTrail {
   module    String?
   createdAt DateTime @default(now())
   user      User?    @relation(fields: [userId], references: [id])
+
+  @@index([createdAt])
 }
 
 model Invoice {
@@ -336,7 +394,11 @@ model Invoice {
   purchaseOrder   PurchaseOrder      @relation(fields: [poId], references: [id])
   vendor          Vendor             @relation(fields: [vendorId], references: [id])
   grn             GoodsReceivedNote? @relation(fields: [grnId], references: [id])
+  payments        Payment[]
 
+  @@index([status, invoiceDate])
+  @@index([vendorId, status])
+  @@index([poId])
   @@map("invoices")
 }
 
@@ -402,4 +464,103 @@ model DocumentSignature {
 
   @@unique([module, referenceId, signedById])
   @@map("document_signatures")
+}
+
+model VendorDocument {
+  id              Int       @id @default(autoincrement())
+  vendorId        Int       @map("vendor_id")
+  documentType    String    @map("document_type") @db.VarChar(80)
+  originalName    String    @map("original_name") @db.VarChar(255)
+  fileName        String    @map("file_name") @db.VarChar(255)
+  storagePath     String    @map("storage_path") @db.VarChar(500)
+  publicUrl       String    @map("public_url") @db.VarChar(500)
+  mimeType        String    @map("mime_type") @db.VarChar(120)
+  fileSize        Int       @map("file_size")
+  status          String    @default("PENDING") @db.VarChar(30)
+  uploadedAt      DateTime  @default(now()) @map("uploaded_at")
+  verifiedById    Int?      @map("verified_by_id")
+  verifiedAt      DateTime? @map("verified_at")
+  rejectionReason String?   @map("rejection_reason")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+
+  vendor     Vendor @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  verifiedBy User?  @relation(fields: [verifiedById], references: [id])
+
+  @@index([vendorId, status])
+  @@index([documentType])
+  @@index([status, uploadedAt])
+  @@map("vendor_documents")
+}
+
+model UserDocument {
+  id           Int      @id @default(autoincrement())
+  userId       Int      @map("user_id")
+  documentType String   @map("document_type") @db.VarChar(80)
+  originalName String   @map("original_name") @db.VarChar(255)
+  fileName     String   @map("file_name") @db.VarChar(255)
+  storagePath  String   @map("storage_path") @db.VarChar(500)
+  publicUrl    String   @map("public_url") @db.VarChar(500)
+  mimeType     String   @map("mime_type") @db.VarChar(120)
+  fileSize     Int      @map("file_size")
+  uploadedAt   DateTime @default(now()) @map("uploaded_at")
+  uploadedById Int?     @map("uploaded_by_id")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  user       User  @relation("UserDocuments", fields: [userId], references: [id], onDelete: Cascade)
+  uploadedBy User? @relation("UserDocumentUploader", fields: [uploadedById], references: [id])
+
+  @@index([userId, documentType])
+  @@map("user_documents")
+}
+
+model Payment {
+  id            Int       @id @default(autoincrement())
+  paymentNumber String    @unique @map("payment_number") @db.VarChar(50)
+  invoiceId     Int?      @map("invoice_id")
+  vendorId      Int?      @map("vendor_id")
+  vendorName    String    @map("vendor_name") @db.VarChar(200)
+  invoiceRef    String?   @map("invoice_ref") @db.VarChar(100)
+  amount        Decimal   @db.Decimal(15, 2)
+  currency      String    @default("INR") @db.VarChar(10)
+  method        String    @default("NEFT") @db.VarChar(30)
+  status        String    @default("PENDING_APPROVAL") @db.VarChar(30)
+  scheduledAt   DateTime? @map("scheduled_at")
+  paidAt        DateTime? @map("paid_at")
+  createdById   Int       @map("created_by_id")
+  comments      String?
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+
+  invoice   Invoice? @relation(fields: [invoiceId], references: [id])
+  vendor    Vendor?  @relation(fields: [vendorId], references: [id])
+  createdBy User     @relation("PaymentCreator", fields: [createdById], references: [id])
+
+  @@index([status, createdAt])
+  @@index([vendorId, status])
+  @@index([invoiceId])
+  @@map("payments")
+}
+
+model SalesOrder {
+  id              Int       @id @default(autoincrement())
+  soNumber        String    @unique @map("so_number") @db.VarChar(50)
+  customerName    String    @map("customer_name") @db.VarChar(200)
+  customerEmail   String?   @map("customer_email") @db.VarChar(200)
+  amount          Decimal   @db.Decimal(15, 2)
+  currency        String    @default("INR") @db.VarChar(10)
+  status          String    @default("PENDING_APPROVAL") @db.VarChar(30)
+  orderDate       DateTime  @default(now()) @map("order_date")
+  expectedShipDate DateTime? @map("expected_ship_date")
+  createdById     Int       @map("created_by_id")
+  comments        String?
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+
+  createdBy User @relation("SalesOrderCreator", fields: [createdById], references: [id])
+
+  @@index([status, orderDate])
+  @@index([customerName])
+  @@map("sales_orders")
 }

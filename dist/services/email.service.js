@@ -13,6 +13,7 @@ exports.sendVendorRejection = sendVendorRejection;
 exports.sendPOToVendor = sendPOToVendor;
 exports.sendPOInfoCopy = sendPOInfoCopy;
 const nodemailer_1 = __importDefault(require("nodemailer"));
+const exceljs_1 = __importDefault(require("exceljs"));
 const logger_1 = require("../utils/logger");
 /** Gmail app passwords are often pasted with spaces — strip them for auth */
 function smtpPassword() {
@@ -58,11 +59,80 @@ function escapeHtml(text) {
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
 }
+async function buildOnboardingItemsWorkbook(params) {
+    const workbook = new exceljs_1.default.Workbook();
+    workbook.creator = company;
+    workbook.created = new Date();
+    workbook.modified = new Date();
+    const sheet = workbook.addWorksheet('Item Requirements', {
+        views: [{ showGridLines: false }],
+        properties: { defaultRowHeight: 22 },
+    });
+    sheet.columns = [
+        { key: 'srNo', width: 12 },
+        { key: 'itemCode', width: 24 },
+        { key: 'itemName', width: 42 },
+    ];
+    sheet.mergeCells('A1:C1');
+    sheet.getCell('A1').value = company;
+    sheet.getCell('A1').font = { color: { argb: 'FFFFFFFF' }, bold: true, size: 16 };
+    sheet.getCell('A1').fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF002D62' } };
+    sheet.getCell('A1').alignment = { vertical: 'middle', horizontal: 'left' };
+    sheet.getRow(1).height = 30;
+    sheet.mergeCells('A2:C2');
+    sheet.getCell('A2').value = 'Item Requirements';
+    sheet.getCell('A2').font = { color: { argb: 'FF32363A' }, bold: true, size: 14 };
+    sheet.getCell('A2').fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE8F4FD' } };
+    sheet.getCell('A2').alignment = { vertical: 'middle', horizontal: 'left' };
+    sheet.getRow(2).height = 26;
+    sheet.mergeCells('A3:C3');
+    sheet.getCell('A3').value = `Reference: ${params.inviteCode} | Supplier: ${params.vendorName}`;
+    sheet.getCell('A3').font = { color: { argb: 'FF6A6D70' }, size: 11 };
+    sheet.getCell('A3').alignment = { vertical: 'middle', horizontal: 'left' };
+    const headerRow = sheet.getRow(5);
+    headerRow.values = ['Sr No.', 'Item Code', 'Item Name'];
+    headerRow.height = 24;
+    headerRow.eachCell((cell) => {
+        cell.font = { color: { argb: 'FFFFFFFF' }, bold: true };
+        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF002D62' } };
+        cell.alignment = { vertical: 'middle', horizontal: 'center' };
+        cell.border = {
+            top: { style: 'thin', color: { argb: 'FFB8C4D0' } },
+            left: { style: 'thin', color: { argb: 'FFB8C4D0' } },
+            bottom: { style: 'thin', color: { argb: 'FFB8C4D0' } },
+            right: { style: 'thin', color: { argb: 'FFB8C4D0' } },
+        };
+    });
+    params.items.forEach((item, index) => {
+        const row = sheet.getRow(index + 6);
+        row.values = [index + 1, item.itemCode, item.itemName];
+        row.height = 24;
+        row.eachCell((cell, colNumber) => {
+            cell.font = { color: { argb: 'FF32363A' }, size: 11 };
+            cell.fill = {
+                type: 'pattern',
+                pattern: 'solid',
+                fgColor: { argb: index % 2 === 0 ? 'FFFFFFFF' : 'FFF7F9FA' },
+            };
+            cell.alignment = { vertical: 'middle', horizontal: colNumber === 1 ? 'center' : 'left' };
+            cell.border = {
+                top: { style: 'thin', color: { argb: 'FFD9D9D9' } },
+                left: { style: 'thin', color: { argb: 'FFD9D9D9' } },
+                bottom: { style: 'thin', color: { argb: 'FFD9D9D9' } },
+                right: { style: 'thin', color: { argb: 'FFD9D9D9' } },
+            };
+        });
+    });
+    sheet.getColumn('B').alignment = { vertical: 'middle', horizontal: 'left' };
+    sheet.getColumn('C').alignment = { vertical: 'middle', horizontal: 'left', wrapText: true };
+    const buffer = await workbook.xlsx.writeBuffer();
+    return Buffer.isBuffer(buffer) ? buffer : Buffer.from(buffer);
+}
 function formatAccessReference(vendorEmail) {
     const slug = vendorEmail.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
     return `HLX-${slug.slice(0, 6) || 'ACCESS'}`;
 }
-async function sendMail(to, subject, html) {
+async function sendMail(to, subject, html, attachments) {
     if (!isEmailConfigured()) {
         const msg = 'SMTP not configured';
         logger_1.logger.warn(`Email skipped (${to}): ${msg}`);
@@ -74,6 +144,11 @@ async function sendMail(to, subject, html) {
             to,
             subject,
             html,
+            attachments: attachments?.map((a) => ({
+                filename: a.filename,
+                content: a.content,
+                contentType: a.contentType || 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            })),
         });
         logger_1.logger.info(`Email sent to ${to}: ${subject}`);
         return { ok: true };
@@ -208,14 +283,55 @@ async function sendNewVendorInvitation(params) {
 // ─── Template 2b: Vendor onboarding — SAP-style invitation with Accept / Decline ─
 async function sendVendorOnboardingInvitation(params) {
     const { vendorEmail, vendorName, contactPerson, inviteCode, acceptLink, declineLink, notes } = params;
-    const recipient = contactPerson || vendorName;
+    const recipient = escapeHtml(contactPerson || vendorName);
+    const safeCompany = escapeHtml(company);
+    const safeVendor = escapeHtml(vendorName);
+    const safeInviteCode = escapeHtml(inviteCode);
+    const safeAcceptLink = escapeHtml(acceptLink);
+    const safeDeclineLink = escapeHtml(declineLink);
+    const safePortal = escapeHtml(vendorPortal);
+    const safeNotes = notes ? escapeHtml(notes) : '';
+    const items = (params.items || [])
+        .map((item) => ({ itemCode: item.itemCode.trim(), itemName: item.itemName.trim() }))
+        .filter((item) => item.itemCode && item.itemName);
     const year = new Date().getFullYear();
+    const itemsRows = items
+        .map((item, index) => `<tr>
+        <td style="padding:8px 10px;border-top:1px solid #e5e5e5;font-size:13px;color:#6a6d70;text-align:center;">${index + 1}</td>
+        <td style="padding:8px 10px;border-top:1px solid #e5e5e5;font-size:13px;color:#0070c0;font-weight:600;font-family:Consolas,monospace;">${escapeHtml(item.itemCode)}</td>
+        <td style="padding:8px 10px;border-top:1px solid #e5e5e5;font-size:13px;color:#32363a;">${escapeHtml(item.itemName)}</td>
+      </tr>`)
+        .join('');
+    const itemsSection = items.length
+        ? `<tr>
+        <td style="padding:6px 0;font-size:13px;color:#6a6d70;vertical-align:top;">Required Items</td>
+        <td style="padding:6px 0;">
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border:1px solid #d9d9d9;border-radius:4px;border-collapse:separate;border-spacing:0;overflow:hidden;">
+            <tr>
+              <th style="background:#002d62;color:#fff;padding:8px 10px;font-size:12px;text-align:center;width:48px;">Sr</th>
+              <th style="background:#002d62;color:#fff;padding:8px 10px;font-size:12px;text-align:left;width:120px;">Item Code</th>
+              <th style="background:#002d62;color:#fff;padding:8px 10px;font-size:12px;text-align:left;">Item</th>
+            </tr>
+            ${itemsRows}
+          </table>
+          <p style="margin:8px 0 0;font-size:12px;color:#6a6d70;">The same item list is attached as an Excel workbook.</p>
+        </td>
+      </tr>`
+        : '';
+    const attachments = items.length
+        ? [
+            {
+                filename: `Items_Requirements_${inviteCode}.xlsx`,
+                content: await buildOnboardingItemsWorkbook({ inviteCode, vendorName, items }),
+            },
+        ]
+        : undefined;
     const html = `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Supplier Invitation — ${company}</title>
+  <title>Supplier Invitation — ${safeCompany}</title>
 </head>
 <body style="margin:0;padding:0;background-color:#e8edf2;font-family:'Segoe UI',Roboto,Arial,sans-serif;">
   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#e8edf2;padding:32px 16px;">
@@ -235,7 +351,7 @@ async function sendVendorOnboardingInvitation(params) {
                         </td>
                         <td style="vertical-align:middle;">
                           <div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,0.75);margin-bottom:4px;">Procurement Portal</div>
-                          <div style="font-size:22px;font-weight:600;color:#ffffff;line-height:1.2;">${company}</div>
+                          <div style="font-size:22px;font-weight:600;color:#ffffff;line-height:1.2;">${safeCompany}</div>
                         </td>
                       </tr>
                     </table>
@@ -256,7 +372,7 @@ async function sendVendorOnboardingInvitation(params) {
             <td style="padding:32px 32px 8px;">
               <p style="margin:0 0 8px;font-size:13px;color:#6a6d70;">Dear ${recipient},</p>
               <p style="margin:0 0 20px;font-size:15px;color:#32363a;line-height:1.65;">
-                <strong>${company}</strong> invites <strong>${vendorName}</strong> to register as an approved supplier in our enterprise procurement system.
+                <strong>${safeCompany}</strong> invites <strong>${safeVendor}</strong> to register as an approved supplier in our enterprise procurement system.
               </p>
             </td>
           </tr>
@@ -274,20 +390,21 @@ async function sendVendorOnboardingInvitation(params) {
                     <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
                       <tr>
                         <td style="padding:6px 0;font-size:13px;color:#6a6d70;width:140px;vertical-align:top;">Company</td>
-                        <td style="padding:6px 0;font-size:14px;color:#32363a;font-weight:600;">${vendorName}</td>
+                        <td style="padding:6px 0;font-size:14px;color:#32363a;font-weight:600;">${safeVendor}</td>
                       </tr>
                       <tr>
                         <td style="padding:6px 0;font-size:13px;color:#6a6d70;">Reference ID</td>
-                        <td style="padding:6px 0;font-size:14px;color:#0070c0;font-weight:600;font-family:Consolas,monospace;">${inviteCode}</td>
+                        <td style="padding:6px 0;font-size:14px;color:#0070c0;font-weight:600;font-family:Consolas,monospace;">${safeInviteCode}</td>
                       </tr>
                       <tr>
                         <td style="padding:6px 0;font-size:13px;color:#6a6d70;">Valid until</td>
                         <td style="padding:6px 0;font-size:14px;color:#32363a;">7 calendar days from receipt</td>
                       </tr>
-                      ${notes ? `<tr>
+                      ${safeNotes ? `<tr>
                         <td style="padding:6px 0;font-size:13px;color:#6a6d70;vertical-align:top;">Remarks</td>
-                        <td style="padding:6px 0;font-size:14px;color:#32363a;line-height:1.5;">${notes}</td>
+                        <td style="padding:6px 0;font-size:14px;color:#32363a;line-height:1.5;">${safeNotes}</td>
                       </tr>` : ''}
+                      ${itemsSection}
                     </table>
                   </td>
                 </tr>
@@ -308,12 +425,12 @@ async function sendVendorOnboardingInvitation(params) {
               <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
                 <tr>
                   <td align="center" style="padding-bottom:12px;">
-                    <a href="${acceptLink}" style="display:inline-block;min-width:220px;padding:14px 32px;background:#107e3e;color:#ffffff;text-decoration:none;font-size:15px;font-weight:600;border-radius:4px;text-align:center;box-shadow:0 2px 6px rgba(16,126,62,0.35);">✓&nbsp; Accept Invitation</a>
+                    <a href="${safeAcceptLink}" style="display:inline-block;min-width:220px;padding:14px 32px;background:#107e3e;color:#ffffff;text-decoration:none;font-size:15px;font-weight:600;border-radius:4px;text-align:center;box-shadow:0 2px 6px rgba(16,126,62,0.35);">✓&nbsp; Accept Invitation</a>
                   </td>
                 </tr>
                 <tr>
                   <td align="center">
-                    <a href="${declineLink}" style="display:inline-block;min-width:220px;padding:12px 32px;background:#ffffff;color:#bb0000;text-decoration:none;font-size:14px;font-weight:600;border-radius:4px;text-align:center;border:2px solid #bb0000;">✕&nbsp; Decline Invitation</a>
+                    <a href="${safeDeclineLink}" style="display:inline-block;min-width:220px;padding:12px 32px;background:#ffffff;color:#bb0000;text-decoration:none;font-size:14px;font-weight:600;border-radius:4px;text-align:center;border:2px solid #bb0000;">✕&nbsp; Decline Invitation</a>
                   </td>
                 </tr>
               </table>
@@ -324,7 +441,7 @@ async function sendVendorOnboardingInvitation(params) {
             <td style="padding:0 32px 28px;">
               <p style="margin:0;font-size:12px;color:#6a6d70;line-height:1.5;">
                 If the buttons do not work, copy this link into your browser to accept:<br/>
-                <a href="${acceptLink}" style="color:#0070c0;word-break:break-all;">${acceptLink}</a>
+                <a href="${safeAcceptLink}" style="color:#0070c0;word-break:break-all;">${safeAcceptLink}</a>
               </p>
             </td>
           </tr>
@@ -332,10 +449,10 @@ async function sendVendorOnboardingInvitation(params) {
           <tr>
             <td style="background:#f7f9fa;border-top:1px solid #e5e5e5;padding:20px 32px;">
               <p style="margin:0 0 8px;font-size:11px;color:#6a6d70;line-height:1.5;">
-                This message was sent by ${company} Procurement. Confidential — intended only for the named recipient.
+                This message was sent by ${safeCompany} Procurement. Confidential — intended only for the named recipient.
               </p>
               <p style="margin:0;font-size:11px;color:#89919a;">
-                © ${year} ${company} · Vendor Portal: <a href="${vendorPortal}" style="color:#0070c0;">${vendorPortal}</a>
+                © ${year} ${safeCompany} · Vendor Portal: <a href="${safePortal}" style="color:#0070c0;">${safePortal}</a>
               </p>
             </td>
           </tr>
@@ -345,7 +462,7 @@ async function sendVendorOnboardingInvitation(params) {
   </table>
 </body>
 </html>`;
-    return sendMail(vendorEmail, `[${company}] Supplier Onboarding Invitation — ${inviteCode}`, html);
+    return sendMail(vendorEmail, `[${company}] Supplier Onboarding Invitation — ${inviteCode}`, html, attachments);
 }
 // ─── Template 3: Vendor Approval — Portal credentials (SAP-style) ───────────
 async function sendVendorApprovalCredentials(params) {

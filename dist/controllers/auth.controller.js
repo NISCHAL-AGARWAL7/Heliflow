@@ -6,17 +6,23 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.userLogin = userLogin;
 exports.userLogout = userLogout;
 exports.getMe = getMe;
+exports.getMyProfileDocuments = getMyProfileDocuments;
+exports.updateMyProfile = updateMyProfile;
+exports.userChangePassword = userChangePassword;
 exports.userRegister = userRegister;
 exports.seedDemoUsers = seedDemoUsers;
 const bcryptjs_1 = __importDefault(require("bcryptjs"));
 const prisma_1 = require("../utils/prisma");
 const response_1 = require("../utils/response");
 const validators_1 = require("../validators");
+const user_document_service_1 = require("../services/user-document.service");
 const auth_middleware_1 = require("../middleware/auth.middleware");
 const audit_middleware_1 = require("../middleware/audit.middleware");
 const logger_1 = require("../utils/logger");
+const user_permissions_1 = require("../utils/user-permissions");
 // ─── Helper: format user for frontend AuthResponse ──────────────────────────
-function formatUserResponse(user, roles, token) {
+async function formatUserResponse(user, roles, token) {
+    const permissions = await (0, user_permissions_1.getMergedPermissionsForUser)(user.id, roles);
     return {
         user: {
             id: user.id,
@@ -32,15 +38,17 @@ function formatUserResponse(user, roles, token) {
         },
         token,
         roles,
+        permissions,
     };
 }
 // ─── Login ──────────────────────────────────────────────────────────────────
 async function userLogin(req, res) {
-    const { data, errors } = (0, validators_1.validate)(validators_1.loginSchema, req.body);
-    if (errors) {
-        (0, response_1.sendError)(res, errors, 'VALIDATION_ERROR');
+    const parsed = (0, validators_1.validate)(validators_1.loginSchema, req.body);
+    if (!parsed.ok) {
+        (0, response_1.sendError)(res, parsed.errors, 'VALIDATION_ERROR');
         return;
     }
+    const data = parsed.data;
     // Look up by username (frontend sends username, not email)
     const user = await prisma_1.prisma.user.findUnique({
         where: { username: data.username },
@@ -68,7 +76,7 @@ async function userLogin(req, res) {
     await prisma_1.prisma.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } });
     await (0, audit_middleware_1.createAuditEntry)(user.id, 'USER_LOGIN', 'AUTH');
     // Return { user, token, roles } directly — frontend expects this exact shape
-    res.json(formatUserResponse(user, roles, token));
+    res.json(await formatUserResponse(user, roles, token));
 }
 // ─── Logout ─────────────────────────────────────────────────────────────────
 async function userLogout(req, res) {
@@ -93,15 +101,65 @@ async function getMe(req, res) {
     const roles = user.userRoles.map((ur) => ur.role.roleName);
     const token = req.headers.authorization?.split(' ')[1] || '';
     // Return { user, token, roles } — same shape as login response
-    res.json(formatUserResponse(user, roles, token));
+    res.json(await formatUserResponse(user, roles, token));
+}
+// ─── My Profile — documents ─────────────────────────────────────────────────
+async function getMyProfileDocuments(req, res) {
+    const documents = await (0, user_document_service_1.listUserDocuments)(req.user.id);
+    (0, response_1.sendSuccess)(res, { documents });
+}
+// ─── My Profile — update limited fields ─────────────────────────────────────
+async function updateMyProfile(req, res) {
+    const parsed = (0, validators_1.validate)(validators_1.updateMyProfileSchema, req.body);
+    if (!parsed.ok) {
+        (0, response_1.sendError)(res, parsed.errors, 'VALIDATION_ERROR');
+        return;
+    }
+    const data = parsed.data;
+    const user = await prisma_1.prisma.user.update({
+        where: { id: req.user.id },
+        data: {
+            ...(data.phone !== undefined && { phone: data.phone.trim() || null }),
+            ...(data.department !== undefined && { department: data.department.trim() || null }),
+        },
+        include: { userRoles: { include: { role: true } } },
+    });
+    const roles = user.userRoles.map((ur) => ur.role.roleName);
+    const token = req.headers.authorization?.split(' ')[1] || '';
+    await (0, audit_middleware_1.createAuditEntry)(user.id, 'PROFILE_UPDATED', 'AUTH');
+    res.json(await formatUserResponse(user, roles, token));
+}
+// ─── Change password (authenticated user) ───────────────────────────────────
+async function userChangePassword(req, res) {
+    const parsed = (0, validators_1.validate)(validators_1.userChangePasswordSchema, req.body);
+    if (!parsed.ok) {
+        (0, response_1.sendError)(res, parsed.errors, 'VALIDATION_ERROR');
+        return;
+    }
+    const form = parsed.data;
+    const user = await prisma_1.prisma.user.findUnique({ where: { id: req.user.id } });
+    if (!user) {
+        (0, response_1.sendError)(res, 'User not found', 'NOT_FOUND', 404);
+        return;
+    }
+    const valid = await bcryptjs_1.default.compare(form.currentPassword, user.passwordHash);
+    if (!valid) {
+        (0, response_1.sendError)(res, 'Current password is incorrect', 'INVALID_CREDENTIALS', 401);
+        return;
+    }
+    const passwordHash = await bcryptjs_1.default.hash(form.newPassword, 12);
+    await prisma_1.prisma.user.update({ where: { id: user.id }, data: { passwordHash } });
+    await (0, audit_middleware_1.createAuditEntry)(user.id, 'USER_PASSWORD_CHANGED', 'AUTH');
+    (0, response_1.sendSuccess)(res, null, 'Password updated successfully');
 }
 // ─── Register ───────────────────────────────────────────────────────────────
 async function userRegister(req, res) {
-    const { data, errors } = (0, validators_1.validate)(validators_1.registerSchema, req.body);
-    if (errors) {
-        (0, response_1.sendError)(res, errors, 'VALIDATION_ERROR');
+    const parsed = (0, validators_1.validate)(validators_1.registerSchema, req.body);
+    if (!parsed.ok) {
+        (0, response_1.sendError)(res, parsed.errors, 'VALIDATION_ERROR');
         return;
     }
+    const data = parsed.data;
     // Check if username or email already exists
     const existing = await prisma_1.prisma.user.findFirst({
         where: { OR: [{ username: data.username }, { email: data.email }] },
@@ -142,7 +200,7 @@ async function userRegister(req, res) {
         },
     });
     await (0, audit_middleware_1.createAuditEntry)(user.id, 'USER_REGISTERED', 'AUTH');
-    res.status(201).json(formatUserResponse(user, roles, token));
+    res.status(201).json(await formatUserResponse(user, roles, token));
 }
 // ─── Seed Demo Users ────────────────────────────────────────────────────────
 async function seedDemoUsers(_req, res) {

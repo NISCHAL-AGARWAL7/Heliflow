@@ -4,6 +4,7 @@ exports.createRFQ = createRFQ;
 exports.listRFQs = listRFQs;
 exports.getRFQ = getRFQ;
 exports.updateRFQ = updateRFQ;
+exports.deleteRFQ = deleteRFQ;
 exports.sendRFQ = sendRFQ;
 exports.addVendors = addVendors;
 exports.removeVendor = removeVendor;
@@ -23,11 +24,12 @@ const BACKEND_PUBLIC_URL = process.env.BACKEND_PUBLIC_URL || `http://localhost:$
 const VENDOR_PORTAL = process.env.VENDOR_PORTAL_URL || 'http://localhost:5174';
 // ─── Create RFQ ─────────────────────────────────────────────────────────────
 async function createRFQ(req, res) {
-    const { data, errors } = (0, validators_1.validate)(validators_1.createRFQSchema, req.body);
-    if (errors) {
-        (0, response_1.sendError)(res, errors, 'VALIDATION_ERROR');
+    const parsed = (0, validators_1.validate)(validators_1.createRFQSchema, req.body);
+    if (!parsed.ok) {
+        (0, response_1.sendError)(res, parsed.errors, 'VALIDATION_ERROR');
         return;
     }
+    const data = parsed.data;
     const rfqNumber = (0, response_1.generateRFQNumber)();
     const rfq = await prisma_1.prisma.rFQ.create({
         data: {
@@ -116,11 +118,12 @@ async function getRFQ(req, res) {
 }
 // ─── Update RFQ ─────────────────────────────────────────────────────────────
 async function updateRFQ(req, res) {
-    const { data, errors } = (0, validators_1.validate)(validators_1.updateRFQSchema, req.body);
-    if (errors) {
-        (0, response_1.sendError)(res, errors, 'VALIDATION_ERROR');
+    const parsed = (0, validators_1.validate)(validators_1.updateRFQSchema, req.body);
+    if (!parsed.ok) {
+        (0, response_1.sendError)(res, parsed.errors, 'VALIDATION_ERROR');
         return;
     }
+    const data = parsed.data;
     const rfq = await prisma_1.prisma.rFQ.findUnique({ where: { id: parseInt(req.params.id) } });
     if (!rfq) {
         (0, response_1.sendError)(res, 'RFQ not found', 'NOT_FOUND', 404);
@@ -156,6 +159,55 @@ async function updateRFQ(req, res) {
     });
     await (0, audit_middleware_1.createAuditEntry)(req.user.id, `RFQ_UPDATED: ${rfq.rfqNumber}`, 'RFQ');
     (0, response_1.sendSuccess)(res, updated, 'RFQ updated');
+}
+// ─── Delete RFQ ─────────────────────────────────────────────────────────────
+async function deleteRFQ(req, res) {
+    const rfqId = parseInt(req.params.id);
+    const rfq = await prisma_1.prisma.rFQ.findUnique({
+        where: { id: rfqId },
+        include: {
+            purchaseOrders: { select: { id: true, poNumber: true } },
+            quotations: { select: { id: true } },
+        },
+    });
+    if (!rfq) {
+        (0, response_1.sendError)(res, 'RFQ not found', 'NOT_FOUND', 404);
+        return;
+    }
+    if (rfq.purchaseOrders.length > 0) {
+        (0, response_1.sendError)(res, 'RFQ cannot be deleted because a purchase order has already been created', 'RFQ_HAS_PURCHASE_ORDER', 409);
+        return;
+    }
+    const quotationIds = rfq.quotations.map((q) => q.id);
+    const rfqApprovalModules = ['RFQ', 'RFQs', 'RFQ Approval'];
+    const quotationApprovalModules = ['Quotations', 'Quotation', 'QUOTATION', 'Quotation Approval'];
+    await prisma_1.prisma.$transaction(async (tx) => {
+        await tx.requestApproval.deleteMany({
+            where: {
+                module: { in: rfqApprovalModules },
+                referenceId: rfqId,
+            },
+        });
+        if (quotationIds.length > 0) {
+            await tx.requestApproval.deleteMany({
+                where: {
+                    module: { in: quotationApprovalModules },
+                    referenceId: { in: quotationIds },
+                },
+            });
+            await tx.quotationItem.deleteMany({ where: { quotationId: { in: quotationIds } } });
+        }
+        await tx.rFQ.update({
+            where: { id: rfqId },
+            data: { selectedQuotationId: null },
+        });
+        await tx.quotation.deleteMany({ where: { rfqId } });
+        await tx.rFQVendor.deleteMany({ where: { rfqId } });
+        await tx.rFQItem.deleteMany({ where: { rfqId } });
+        await tx.rFQ.delete({ where: { id: rfqId } });
+    }, { maxWait: 10000, timeout: 30000 });
+    await (0, audit_middleware_1.createAuditEntry)(req.user.id, `RFQ_DELETED: ${rfq.rfqNumber}`, 'RFQ');
+    (0, response_1.sendSuccess)(res, null, 'RFQ deleted successfully');
 }
 // ─── Send RFQ to Vendors ────────────────────────────────────────────────────
 async function sendRFQ(req, res) {
@@ -236,11 +288,12 @@ async function sendRFQ(req, res) {
 }
 // ─── Add Vendors to RFQ ──────────────────────────────────────────────────────
 async function addVendors(req, res) {
-    const { data, errors } = (0, validators_1.validate)(validators_1.addVendorsSchema, req.body);
-    if (errors) {
-        (0, response_1.sendError)(res, errors, 'VALIDATION_ERROR');
+    const parsed = (0, validators_1.validate)(validators_1.addVendorsSchema, req.body);
+    if (!parsed.ok) {
+        (0, response_1.sendError)(res, parsed.errors, 'VALIDATION_ERROR');
         return;
     }
+    const data = parsed.data;
     const rfqId = parseInt(req.params.id);
     try {
         await prisma_1.prisma.rFQVendor.createMany({
@@ -262,11 +315,12 @@ async function removeVendor(req, res) {
 }
 // ─── Select Winning Quotation ────────────────────────────────────────────────
 async function selectQuotation(req, res) {
-    const { data, errors } = (0, validators_1.validate)(validators_1.selectQuotationSchema, req.body);
-    if (errors) {
-        (0, response_1.sendError)(res, errors, 'VALIDATION_ERROR');
+    const parsed = (0, validators_1.validate)(validators_1.selectQuotationSchema, req.body);
+    if (!parsed.ok) {
+        (0, response_1.sendError)(res, parsed.errors, 'VALIDATION_ERROR');
         return;
     }
+    const data = parsed.data;
     const rfqId = parseInt(req.params.rfqId);
     const quotation = await prisma_1.prisma.quotation.findFirst({
         where: { id: data.quotationId, rfqId },

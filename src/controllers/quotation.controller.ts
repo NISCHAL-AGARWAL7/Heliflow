@@ -11,6 +11,8 @@ import { sseService, SSE_EVENTS } from '../services/sse.service';
 import { initiateApproval } from '../services/approval-workflow.service';
 import { notifyVendor } from '../services/notification.service';
 
+const QUOTATION_APPROVAL_MODULES = ['Quotations', 'Quotation', 'QUOTATION', 'Quotation Approval'];
+
 // ─── List All Quotations ────────────────────────────────────────────────────
 export async function listQuotations(req: AuthRequest, res: Response): Promise<void> {
   const { page, limit, skip } = parsePagination(req.query as Record<string, unknown>);
@@ -77,10 +79,12 @@ export async function getQuotation(req: AuthRequest, res: Response): Promise<voi
 // ─── Update Quotation Status ────────────────────────────────────────────────
 export async function updateQuotationStatus(req: AuthRequest, res: Response): Promise<void> {
   const quotationId = parseInt(req.params.id);
-  const { data, errors } = validate(updateQuotationStatusSchema, req.body);
-  if (errors) { sendError(res, errors, 'VALIDATION_ERROR'); return; }
+  const parsed = validate(updateQuotationStatusSchema, req.body);
+  if (!parsed.ok) { sendError(res, parsed.errors, 'VALIDATION_ERROR'); return; }
 
-  const validData = data!;
+  const data = parsed.data;
+
+  const validData = parsed.data;
 
   const quotation = await prisma.quotation.findUnique({
     where: { id: quotationId },
@@ -135,7 +139,7 @@ export async function sendQuotationToApproval(req: AuthRequest, res: Response): 
 
   // Check if already in approval
   const existingApproval = await prisma.requestApproval.findFirst({
-    where: { module: 'Quotations', referenceId: quotationId, status: 'PENDING' },
+    where: { module: { in: QUOTATION_APPROVAL_MODULES }, referenceId: quotationId, status: 'PENDING' },
   });
 
   if (existingApproval) {

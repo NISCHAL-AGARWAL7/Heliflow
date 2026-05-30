@@ -16,10 +16,12 @@ const VENDOR_PORTAL = process.env.VENDOR_PORTAL_URL || 'http://localhost:5174';
 
 // ─── Create Purchase Order ──────────────────────────────────────────────────
 export async function createPurchaseOrder(req: AuthRequest, res: Response): Promise<void> {
-  const { data, errors } = validate(createPOSchema, req.body);
-  if (errors) { sendError(res, errors, 'VALIDATION_ERROR'); return; }
+  const parsed = validate(createPOSchema, req.body);
+  if (!parsed.ok) { sendError(res, parsed.errors, 'VALIDATION_ERROR'); return; }
 
-  const validData = data!;
+  const data = parsed.data;
+
+  const validData = parsed.data;
 
   const rfq = await prisma.rFQ.findUnique({
     where: { id: validData.rfqId },
@@ -296,10 +298,12 @@ export async function getPurchaseOrder(req: AuthRequest, res: Response): Promise
 
 // ─── Update PO Status ────────────────────────────────────────────────────────
 export async function updatePOStatus(req: AuthRequest, res: Response): Promise<void> {
-  const { data, errors } = validate(updatePOStatusSchema, req.body);
-  if (errors) { sendError(res, errors, 'VALIDATION_ERROR'); return; }
+  const parsed = validate(updatePOStatusSchema, req.body);
+  if (!parsed.ok) { sendError(res, parsed.errors, 'VALIDATION_ERROR'); return; }
 
-  const validatedData = data!;
+  const data = parsed.data;
+
+  const validatedData = parsed.data;
 
   const updated = await prisma.purchaseOrder.update({
     where: { id: parseInt(req.params.poId) },

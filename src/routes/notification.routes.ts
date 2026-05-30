@@ -6,6 +6,7 @@ import {
   listNotifications,
   markRead,
   markAllRead,
+  deleteAllNotifications,
   getUnreadCount,
 } from '../controllers/notification.controller';
 import { authenticateUser } from '../middleware/auth.middleware';
@@ -17,6 +18,7 @@ router.use(authenticateUser);
 router.get('/', listNotifications);
 router.get('/unread-count', getUnreadCount);
 router.put('/read-all', markAllRead);
+router.delete('/', deleteAllNotifications);
 router.put('/:id/read', markRead);
 
 export default router;

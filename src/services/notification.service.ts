@@ -1,4 +1,5 @@
 import { prisma } from '../utils/prisma';
+import { Prisma } from '@prisma/client';
 import { sseService, SSE_EVENTS } from './sse.service';
 import { logger } from '../utils/logger';
 
@@ -21,6 +22,26 @@ export async function notifyUser(
   } catch (err) {
     logger.error(`Failed to notify user ${userId}: ${String(err)}`);
   }
+}
+
+const PROCUREMENT_NOTIFY_ROLES = [
+  'admin',
+  'Super Admin',
+  'Administrator',
+  'purchase_clerk',
+  'Procurement Manager',
+] as const;
+
+/**
+ * Notify all procurement/admin roles (covers UI + API role names).
+ */
+export async function notifyProcurementTeam(
+  title: string,
+  message?: string
+): Promise<void> {
+  await Promise.all(
+    PROCUREMENT_NOTIFY_ROLES.map((roleName) => notifyRole(roleName, title, message))
+  );
 }
 
 /**
@@ -106,7 +127,7 @@ export async function notifyVendor(
         type,
         title,
         message: message || null,
-        metadata: metadata || undefined,
+        metadata: metadata ? (metadata as Prisma.InputJsonValue) : undefined,
       },
     });
 
@@ -132,6 +153,12 @@ export async function markAllNotificationsRead(userId: number): Promise<void> {
   });
 }
 
+export async function deleteAllUserNotifications(userId: number): Promise<void> {
+  await prisma.notification.deleteMany({
+    where: { userId },
+  });
+}
+
 export async function markVendorNotificationRead(notificationId: number): Promise<void> {
   await prisma.vendorNotification.update({
     where: { id: notificationId },
@@ -143,5 +170,11 @@ export async function markAllVendorNotificationsRead(vendorId: number): Promise<
   await prisma.vendorNotification.updateMany({
     where: { vendorId, isRead: false },
     data: { isRead: true },
+  });
+}
+
+export async function deleteAllVendorNotifications(vendorId: number): Promise<void> {
+  await prisma.vendorNotification.deleteMany({
+    where: { vendorId },
   });
 }

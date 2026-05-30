@@ -2,6 +2,7 @@
 // routes/admin.routes.ts — User Management, Roles, Permissions, Approval Levels
 // ============================================================
 import { Router } from 'express';
+import multer from 'multer';
 import {
   listUsers, createUser, updateUser, deleteUser, toggleUserStatus,
   listRoles, createRole, updateRole, deleteRole, updateRolePermissions,
@@ -11,13 +12,26 @@ import {
 import { authenticateUser, requireRole } from '../middleware/auth.middleware';
 
 const router = Router();
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 5 * 1024 * 1024 },
+});
 
 // All admin routes require authentication
 router.use(authenticateUser);
 
 // ── User Management ─────────────────────────────────────────────────────────
 router.get('/users', requireRole('Super Admin', 'Administrator'), listUsers);
-router.post('/users', requireRole('Super Admin', 'Administrator'), createUser);
+router.post(
+  '/users',
+  requireRole('Super Admin', 'Administrator'),
+  upload.fields([
+    { name: 'aadhaar', maxCount: 1 },
+    { name: 'pan', maxCount: 1 },
+    { name: 'offerLetter', maxCount: 1 },
+  ]),
+  createUser
+);
 router.put('/users/:id', requireRole('Super Admin', 'Administrator'), updateUser);
 router.delete('/users/:id', requireRole('Super Admin', 'Administrator'), deleteUser);
 router.put('/users/:id/toggle-status', requireRole('Super Admin', 'Administrator'), toggleUserStatus);

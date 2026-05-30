@@ -10,6 +10,8 @@ router.get('/overview', dashboard_controller_1.getDashboardOverview);
 router.get('/my-tasks', dashboard_controller_1.getMyTasks);
 // Reports
 router.get('/rfq-status', dashboard_controller_1.getRFQStatusReport);
+// Spend Overview
+router.get('/spend-overview', dashboard_controller_1.getSpendOverview);
 // Notifications
 router.get('/notifications', dashboard_controller_1.getNotifications);
 router.put('/notifications/:id/read', dashboard_controller_1.markNotificationRead);

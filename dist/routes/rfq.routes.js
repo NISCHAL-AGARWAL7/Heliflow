@@ -11,6 +11,7 @@ router.post('/', (0, auth_middleware_2.requireRole)('purchase_clerk', 'admin'), 
 router.get('/', rfq_controller_1.listRFQs);
 router.get('/:id', rfq_controller_1.getRFQ);
 router.put('/:id', (0, auth_middleware_2.requireRole)('purchase_clerk', 'admin'), rfq_controller_1.updateRFQ);
+router.delete('/:id', (0, auth_middleware_2.requireRole)('purchase_clerk', 'admin'), rfq_controller_1.deleteRFQ);
 router.post('/:id/send', (0, auth_middleware_2.requireRole)('purchase_clerk', 'admin'), rfq_controller_1.sendRFQ);
 router.post('/:id/vendors', (0, auth_middleware_2.requireRole)('purchase_clerk', 'admin'), rfq_controller_1.addVendors);
 router.delete('/:id/vendors/:vendorId', (0, auth_middleware_2.requireRole)('purchase_clerk', 'admin'), rfq_controller_1.removeVendor);

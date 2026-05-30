@@ -987,3 +987,1095 @@ Please make sure your database server is running at `ep-aged-dew-apb6hnwe-pooler
 2026-05-27 19:46:55 [info]: 📡 Active ERP: NONE
 2026-05-27 19:46:55 [info]: 🌐 Frontend: http://localhost:5173
 2026-05-27 19:46:55 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-27 21:28:30 [info]: PostgreSQL connected via Prisma
+2026-05-27 21:28:32 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-27 21:28:32 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-27 21:28:32 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-27 21:28:32 [info]: 📡 Active ERP: NONE
+2026-05-27 21:28:32 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-27 21:28:32 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-27 21:33:06 [info]: Email sent to nischalagarwal674@gmail.com: [Heliflow Inc.] RFQ Invitation RFQ-20260527-4850 — Office Furniture
+2026-05-27 21:33:10 [info]: Email sent to agarwalarti837@gmail.com: [Heliflow Inc.] RFQ Invitation RFQ-20260527-4850 — Office Furniture
+2026-05-27 21:33:11 [debug]: Vendor notification created: vendor=11 type=RFQ_INVITED
+2026-05-27 21:33:12 [debug]: Vendor notification created: vendor=12 type=RFQ_INVITED
+2026-05-27 21:35:04 [debug]: Notified 1 users with role 'purchase_clerk': Quotation received: RFQ-20260527-4850
+2026-05-27 21:35:04 [debug]: Notified 1 users with role 'admin': Quotation received: RFQ-20260527-4850
+2026-05-27 21:35:06 [debug]: Vendor notification created: vendor=11 type=QUOTATION_SUBMITTED
+2026-05-27 21:35:06 [info]: No approval levels configured for module 'Quotations'. Skipping approval workflow.
+2026-05-27 21:37:35 [debug]: Notified 1 users with role 'purchase_clerk': Quotation received: RFQ-20260527-4850
+2026-05-27 21:37:35 [debug]: Notified 1 users with role 'admin': Quotation received: RFQ-20260527-4850
+2026-05-27 21:37:37 [debug]: Vendor notification created: vendor=12 type=QUOTATION_SUBMITTED
+2026-05-27 21:37:38 [info]: No approval levels configured for module 'Quotations'. Skipping approval workflow.
+2026-05-27 22:22:27 [info]: PostgreSQL connected via Prisma
+2026-05-27 22:22:29 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-27 22:22:29 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-27 22:22:29 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-27 22:22:29 [info]: 📡 Active ERP: NONE
+2026-05-27 22:22:29 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-27 22:22:29 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-27 22:31:33 [info]: PostgreSQL connected via Prisma
+2026-05-27 22:31:36 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-27 22:31:36 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-27 22:31:36 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-27 22:31:36 [info]: 📡 Active ERP: NONE
+2026-05-27 22:31:36 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-27 22:31:36 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-27 22:32:23 [debug]: Vendor notification created: vendor=12 type=QUOTATION_STATUS_CHANGED
+2026-05-27 22:32:27 [debug]: Vendor notification created: vendor=12 type=QUOTATION_STATUS_CHANGED
+2026-05-27 22:32:29 [debug]: Vendor notification created: vendor=12 type=QUOTATION_STATUS_CHANGED
+2026-05-27 22:32:31 [debug]: Vendor notification created: vendor=12 type=QUOTATION_STATUS_CHANGED
+2026-05-27 22:32:50 [debug]: Vendor notification created: vendor=11 type=QUOTATION_STATUS_CHANGED
+2026-05-27 22:32:54 [debug]: Vendor notification created: vendor=11 type=QUOTATION_STATUS_CHANGED
+2026-05-27 22:32:56 [debug]: Vendor notification created: vendor=11 type=QUOTATION_STATUS_CHANGED
+2026-05-27 22:32:57 [debug]: Vendor notification created: vendor=11 type=QUOTATION_STATUS_CHANGED
+2026-05-27 22:33:00 [debug]: Vendor notification created: vendor=11 type=QUOTATION_STATUS_CHANGED
+2026-05-27 22:33:01 [debug]: Vendor notification created: vendor=11 type=QUOTATION_STATUS_CHANGED
+2026-05-27 22:33:03 [debug]: Vendor notification created: vendor=11 type=QUOTATION_STATUS_CHANGED
+2026-05-27 22:36:41 [info]: PostgreSQL connected via Prisma
+2026-05-27 22:36:44 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-27 22:36:44 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-27 22:36:44 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-27 22:36:44 [info]: 📡 Active ERP: NONE
+2026-05-27 22:36:44 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-27 22:36:44 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-27 22:59:16 [info]: PostgreSQL connected via Prisma
+2026-05-27 22:59:18 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-27 22:59:18 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-27 22:59:18 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-27 22:59:18 [info]: 📡 Active ERP: NONE
+2026-05-27 22:59:18 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-27 22:59:18 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-27 23:03:49 [info]: PostgreSQL connected via Prisma
+2026-05-27 23:03:52 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-27 23:03:52 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-27 23:03:52 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-27 23:03:52 [info]: 📡 Active ERP: NONE
+2026-05-27 23:03:52 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-27 23:03:52 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-28 20:38:37 [info]: PostgreSQL connected via Prisma
+2026-05-28 20:38:39 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-28 20:38:39 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-28 20:38:39 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-28 20:38:39 [info]: 📡 Active ERP: NONE
+2026-05-28 20:38:39 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-28 20:38:39 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-28 20:53:49 [info]: PostgreSQL connected via Prisma
+2026-05-28 20:53:51 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-28 20:53:51 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-28 20:53:51 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-28 20:53:51 [info]: 📡 Active ERP: NONE
+2026-05-28 20:53:51 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-28 20:53:51 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-28 21:25:45 [info]: PostgreSQL connected via Prisma
+2026-05-28 21:25:47 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-28 21:25:47 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-28 21:25:47 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-28 21:25:47 [info]: 📡 Active ERP: NONE
+2026-05-28 21:25:47 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-28 21:25:47 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-28 21:25:56 [info]: PostgreSQL connected via Prisma
+2026-05-28 21:25:59 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-28 21:25:59 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-28 21:25:59 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-28 21:25:59 [info]: 📡 Active ERP: NONE
+2026-05-28 21:25:59 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-28 21:25:59 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-28 21:29:58 [info]: Email sent to nischalagarwal641@gmail.com: [Heliflow Inc.] Supplier Onboarding Invitation — HLX-5C940C
+2026-05-28 21:41:54 [info]: PostgreSQL connected via Prisma
+2026-05-28 21:41:56 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-28 21:41:56 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-28 21:41:57 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-28 21:41:57 [info]: 📡 Active ERP: NONE
+2026-05-28 21:41:57 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-28 21:41:57 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-28 21:46:13 [info]: Email sent to nischalagarwal656@gmail.com: [Heliflow Inc.] Supplier Onboarding Invitation — HLX-E4B0CD
+2026-05-28 21:47:19 [info]: Email sent to nishuagarwal656@gmail.com: [Heliflow Inc.] Supplier Onboarding Invitation — HLX-983D76
+2026-05-28 22:44:14 [info]: PostgreSQL connected via Prisma
+2026-05-28 22:44:16 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-28 22:44:16 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-28 22:44:16 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-28 22:44:16 [info]: 📡 Active ERP: NONE
+2026-05-28 22:44:16 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-28 22:44:16 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-28 22:46:01 [info]: Email sent to mahiagarwal437@gmail.com: [Heliflow Inc.] Supplier Onboarding Invitation — HLX-DD8C84
+2026-05-28 22:50:30 [info]: Email sent to mahiagarwal437@gmail.com: [Heliflow Inc.] Set Your Vendor Portal Password — HLX-MAHIAG
+2026-05-28 22:50:54 [info]: Email sent to mahiagarwal437@gmail.com: [Heliflow Inc.] Set Your Vendor Portal Password — HLX-MAHIAG
+2026-05-28 22:58:23 [info]: PostgreSQL connected via Prisma
+2026-05-28 22:58:25 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-28 22:58:25 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-28 22:58:25 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-28 22:58:25 [info]: 📡 Active ERP: NONE
+2026-05-28 22:58:25 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-28 22:58:25 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-28 22:58:31 [info]: PostgreSQL connected via Prisma
+2026-05-28 22:58:33 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-28 22:58:33 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-28 22:58:33 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-28 22:58:33 [info]: 📡 Active ERP: NONE
+2026-05-28 22:58:33 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-28 22:58:33 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-28 23:01:56 [info]: PostgreSQL connected via Prisma
+2026-05-28 23:01:59 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-28 23:01:59 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-28 23:01:59 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-28 23:01:59 [info]: 📡 Active ERP: NONE
+2026-05-28 23:01:59 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-28 23:01:59 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-28 23:03:33 [info]: PostgreSQL connected via Prisma
+2026-05-28 23:03:36 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-28 23:03:36 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-28 23:03:36 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-28 23:03:36 [info]: 📡 Active ERP: NONE
+2026-05-28 23:03:36 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-28 23:03:36 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-28 23:05:27 [info]: PostgreSQL connected via Prisma
+2026-05-28 23:05:29 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-28 23:05:29 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-28 23:05:29 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-28 23:05:29 [info]: 📡 Active ERP: NONE
+2026-05-28 23:05:29 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-28 23:05:29 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-28 23:05:40 [info]: PostgreSQL connected via Prisma
+2026-05-28 23:05:42 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-28 23:05:42 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-28 23:05:42 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-28 23:05:42 [info]: 📡 Active ERP: NONE
+2026-05-28 23:05:42 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-28 23:05:42 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-28 23:06:25 [info]: PostgreSQL connected via Prisma
+2026-05-28 23:06:27 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-28 23:06:27 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-28 23:06:27 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-28 23:06:27 [info]: 📡 Active ERP: NONE
+2026-05-28 23:06:27 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-28 23:06:27 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-28 23:09:33 [info]: PostgreSQL connected via Prisma
+2026-05-28 23:09:35 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-28 23:09:35 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-28 23:09:35 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-28 23:09:35 [info]: 📡 Active ERP: NONE
+2026-05-28 23:09:35 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-28 23:09:35 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-28 23:19:29 [info]: Email sent to mahiagarwal437@gmail.com: [Heliflow Inc.] RFQ Invitation RFQ-20260528-4785 — kjskj
+2026-05-28 23:19:30 [debug]: Vendor notification created: vendor=21 type=RFQ_INVITED
+2026-05-28 23:21:55 [debug]: Notified 1 users with role 'purchase_clerk': Quotation received: RFQ-20260528-4785
+2026-05-28 23:21:55 [debug]: Notified 1 users with role 'admin': Quotation received: RFQ-20260528-4785
+2026-05-28 23:21:56 [debug]: Vendor notification created: vendor=21 type=QUOTATION_SUBMITTED
+2026-05-28 23:21:57 [info]: No approval levels configured for module 'Quotations'. Skipping approval workflow.
+2026-05-29 06:37:59 [info]: PostgreSQL connected via Prisma
+2026-05-29 06:38:01 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-29 06:38:01 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-29 06:38:01 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-29 06:38:01 [info]: 📡 Active ERP: NONE
+2026-05-29 06:38:01 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-29 06:38:01 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-29 06:58:20 [info]: Email sent to mahiagarwal437@gmail.com: [Heliflow Inc.] RFQ Invitation RFQ-20260529-4452 — hjegj
+2026-05-29 06:58:21 [debug]: Vendor notification created: vendor=21 type=RFQ_INVITED
+2026-05-29 07:00:16 [debug]: Notified 1 users with role 'admin': Quotation received: RFQ-20260529-4452
+2026-05-29 07:00:16 [debug]: Notified 3 users with role 'purchase_clerk': Quotation received: RFQ-20260529-4452
+2026-05-29 07:00:17 [debug]: Vendor notification created: vendor=21 type=QUOTATION_SUBMITTED
+2026-05-29 07:00:21 [debug]: Notified 3 users with role 'purchase_clerk': New Quotations Approval Required
+2026-05-29 07:00:21 [info]: Approval initiated: module=Quotations, ref=10, level=1/2, value=N/A, deadline=2026-05-29T16:00:18.696Z
+2026-05-29 07:02:43 [info]: PostgreSQL connected via Prisma
+2026-05-29 07:02:45 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-29 07:02:45 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-29 07:02:45 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-29 07:02:45 [info]: 📡 Active ERP: NONE
+2026-05-29 07:02:45 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-29 07:02:45 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-29 07:03:35 [debug]: Vendor notification created: vendor=21 type=QUOTATION_STATUS_CHANGED
+2026-05-29 07:07:19 [info]: PostgreSQL connected via Prisma
+2026-05-29 07:07:21 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-29 07:07:21 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-29 07:07:21 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-29 07:07:21 [info]: 📡 Active ERP: NONE
+2026-05-29 07:07:21 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-29 07:07:21 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-29 07:14:07 [info]: PostgreSQL connected via Prisma
+2026-05-29 07:14:09 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-29 07:14:09 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-29 07:14:10 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-29 07:14:10 [info]: 📡 Active ERP: NONE
+2026-05-29 07:14:10 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-29 07:14:10 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-29 07:25:46 [debug]: Vendor notification created: vendor=21 type=QUOTATION_STATUS_CHANGED
+2026-05-29 07:32:19 [info]: PostgreSQL connected via Prisma
+2026-05-29 07:32:22 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-29 07:32:22 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-29 07:32:22 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-29 07:32:22 [info]: 📡 Active ERP: NONE
+2026-05-29 07:32:22 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-29 07:32:22 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-29 08:03:22 [info]: PostgreSQL connected via Prisma
+2026-05-29 08:03:24 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-29 08:03:24 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-29 08:03:24 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-29 08:03:24 [info]: 📡 Active ERP: NONE
+2026-05-29 08:03:24 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-29 08:03:24 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-29 08:14:45 [info]: PostgreSQL connected via Prisma
+2026-05-29 08:14:47 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-29 08:14:47 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-29 08:14:47 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-29 08:14:47 [info]: 📡 Active ERP: NONE
+2026-05-29 08:14:47 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-29 08:14:47 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-29 08:15:01 [info]: PostgreSQL connected via Prisma
+2026-05-29 08:15:03 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-29 08:15:03 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-29 08:15:03 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-29 08:15:03 [info]: 📡 Active ERP: NONE
+2026-05-29 08:15:03 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-29 08:15:03 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-29 08:15:11 [info]: PostgreSQL connected via Prisma
+2026-05-29 08:15:13 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-29 08:15:13 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-29 08:15:13 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-29 08:15:13 [info]: 📡 Active ERP: NONE
+2026-05-29 08:15:13 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-29 08:15:13 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-29 09:01:07 [info]: PostgreSQL connected via Prisma
+2026-05-29 09:01:09 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-29 09:01:09 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-29 09:01:09 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-29 09:01:09 [info]: 📡 Active ERP: NONE
+2026-05-29 09:01:09 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-29 09:01:09 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-29 09:01:15 [info]: PostgreSQL connected via Prisma
+2026-05-29 09:01:17 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-29 09:01:17 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-29 09:01:17 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-29 09:01:17 [info]: 📡 Active ERP: NONE
+2026-05-29 09:01:17 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-29 09:01:17 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-29 09:02:13 [info]: PostgreSQL connected via Prisma
+2026-05-29 09:02:15 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-29 09:02:15 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-29 09:02:15 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-29 09:02:15 [info]: 📡 Active ERP: NONE
+2026-05-29 09:02:15 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-29 09:02:15 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-29 09:02:38 [info]: PostgreSQL connected via Prisma
+2026-05-29 09:02:39 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-29 09:02:39 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-29 09:02:39 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-29 09:02:39 [info]: 📡 Active ERP: NONE
+2026-05-29 09:02:39 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-29 09:02:39 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-29 09:02:47 [info]: PostgreSQL connected via Prisma
+2026-05-29 09:02:49 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-29 09:02:49 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-29 09:02:49 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-29 09:02:49 [info]: 📡 Active ERP: NONE
+2026-05-29 09:02:49 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-29 09:02:49 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-29 09:03:21 [info]: PostgreSQL connected via Prisma
+2026-05-29 09:03:23 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-29 09:03:23 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-29 09:03:23 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-29 09:03:23 [info]: 📡 Active ERP: NONE
+2026-05-29 09:03:23 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-29 09:03:23 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-29 09:06:13 [info]: PostgreSQL connected via Prisma
+2026-05-29 09:06:15 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-29 09:06:15 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-29 09:06:15 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-29 09:06:15 [info]: 📡 Active ERP: NONE
+2026-05-29 09:06:15 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-29 09:06:15 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-29 09:06:55 [info]: PostgreSQL connected via Prisma
+2026-05-29 09:07:00 [info]: PostgreSQL connected via Prisma
+2026-05-29 09:07:02 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-29 09:07:02 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-29 09:07:02 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-29 09:07:02 [info]: 📡 Active ERP: NONE
+2026-05-29 09:07:02 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-29 09:07:02 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-29 09:07:21 [info]: PostgreSQL connected via Prisma
+2026-05-29 09:07:23 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-29 09:07:23 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-29 09:07:23 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-29 09:07:23 [info]: 📡 Active ERP: NONE
+2026-05-29 09:07:23 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-29 09:07:23 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-29 09:30:53 [info]: PostgreSQL connected via Prisma
+2026-05-29 09:30:55 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-29 09:30:55 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-29 09:30:55 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-29 09:30:55 [info]: 📡 Active ERP: NONE
+2026-05-29 09:30:55 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-29 09:30:55 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-29 09:31:42 [info]: PostgreSQL connected via Prisma
+2026-05-29 09:31:44 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-29 09:31:44 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-29 09:31:44 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-29 09:31:44 [info]: 📡 Active ERP: NONE
+2026-05-29 09:31:44 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-29 09:31:44 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-29 09:31:53 [info]: PostgreSQL connected via Prisma
+2026-05-29 09:31:55 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-29 09:31:55 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-29 09:31:55 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-29 09:31:55 [info]: 📡 Active ERP: NONE
+2026-05-29 09:31:55 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-29 09:31:55 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-29 09:37:38 [info]: PostgreSQL connected via Prisma
+2026-05-29 09:37:40 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-29 09:37:40 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-29 09:37:40 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-29 09:37:40 [info]: 📡 Active ERP: NONE
+2026-05-29 09:37:40 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-29 09:37:40 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-29 10:04:35 [info]: PostgreSQL connected via Prisma
+2026-05-29 10:04:37 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-29 10:04:37 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-29 10:04:37 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-29 10:04:37 [info]: 📡 Active ERP: NONE
+2026-05-29 10:04:37 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-29 10:04:37 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-29 10:43:03 [info]: PostgreSQL connected via Prisma
+2026-05-29 10:43:05 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-29 10:43:05 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-29 10:43:05 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-29 10:43:05 [info]: 📡 Active ERP: NONE
+2026-05-29 10:43:05 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-29 10:43:05 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-29 10:50:15 [info]: PostgreSQL connected via Prisma
+2026-05-29 10:50:17 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-29 10:50:17 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-29 10:50:17 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-29 10:50:17 [info]: 📡 Active ERP: NONE
+2026-05-29 10:50:17 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-29 10:50:17 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-29 10:51:55 [info]: PostgreSQL connected via Prisma
+2026-05-29 10:51:57 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-29 10:51:57 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-29 10:51:57 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-29 10:51:57 [info]: 📡 Active ERP: NONE
+2026-05-29 10:51:57 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-29 10:51:57 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-29 10:53:20 [info]: PostgreSQL connected via Prisma
+2026-05-29 10:53:20 [info]: PostgreSQL connected via Prisma
+2026-05-29 10:53:22 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-29 10:53:22 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-29 10:53:22 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-29 10:53:22 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-29 10:53:22 [info]: 📡 Active ERP: NONE
+2026-05-29 10:53:22 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-29 10:53:22 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-29 10:53:22 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-29 10:55:12 [info]: PostgreSQL connected via Prisma
+2026-05-29 10:55:14 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-29 10:55:14 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-29 10:57:31 [info]: Email sent to nischalagarwal641@gmail.com: [Heliflow Inc.] Supplier Onboarding Invitation — HLX-E6D789
+2026-05-29 11:01:49 [info]: PostgreSQL connected via Prisma
+2026-05-29 11:01:49 [info]: PostgreSQL connected via Prisma
+2026-05-29 11:01:51 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-29 11:01:51 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-29 11:01:51 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-29 11:01:51 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-29 11:01:51 [info]: 📡 Active ERP: NONE
+2026-05-29 11:01:51 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-29 11:01:51 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-29 11:01:51 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-29 11:03:16 [info]: PostgreSQL connected via Prisma
+2026-05-29 11:03:18 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-29 11:03:18 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-29 11:03:18 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-29 11:03:18 [info]: 📡 Active ERP: NONE
+2026-05-29 11:03:18 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-29 11:03:18 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-29 11:04:55 [info]: PostgreSQL connected via Prisma
+2026-05-29 11:04:57 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-29 11:04:57 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-29 11:04:57 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-29 11:04:57 [info]: 📡 Active ERP: NONE
+2026-05-29 11:04:57 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-29 11:04:57 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-29 11:43:03 [info]: PostgreSQL connected via Prisma
+2026-05-29 11:43:05 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-29 11:43:05 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-29 11:43:05 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-29 11:43:05 [info]: 📡 Active ERP: NONE
+2026-05-29 11:43:05 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-29 11:43:05 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-29 12:01:15 [info]: PostgreSQL connected via Prisma
+2026-05-29 12:01:17 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-29 12:01:17 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-29 12:01:17 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-29 12:01:17 [info]: 📡 Active ERP: NONE
+2026-05-29 12:01:17 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-29 12:01:17 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-29 12:03:49 [info]: PostgreSQL connected via Prisma
+2026-05-29 12:03:51 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-29 12:03:51 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-29 12:03:51 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-29 12:03:51 [info]: 📡 Active ERP: NONE
+2026-05-29 12:03:51 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-29 12:03:51 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-29 12:28:13 [info]: PostgreSQL connected via Prisma
+2026-05-29 12:28:15 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-29 12:28:15 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-29 12:28:15 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-29 12:28:15 [info]: 📡 Active ERP: NONE
+2026-05-29 12:28:15 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-29 12:28:15 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-29 12:38:43 [info]: Email sent to nischalagarwal641@gmail.com: [Heliflow Inc.] Set Your Vendor Portal Password — HLX-NISCHA
+2026-05-29 12:39:02 [info]: PostgreSQL connected via Prisma
+2026-05-29 12:39:04 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-29 12:39:04 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-29 12:39:04 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-29 12:39:04 [info]: 📡 Active ERP: NONE
+2026-05-29 12:39:04 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-29 12:39:04 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-29 20:05:51 [info]: PostgreSQL connected via Prisma
+2026-05-29 20:05:53 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-29 20:05:53 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-29 20:05:53 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-29 20:05:53 [info]: 📡 Active ERP: NONE
+2026-05-29 20:05:53 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-29 20:05:53 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-29 20:06:01 [debug]: Notified 1 users with role 'Super Admin': Quotations Auto-Forwarded — Level 2
+2026-05-29 20:06:02 [info]: Scheduler: auto-forwarded 1 expired approval(s)
+2026-05-29 20:10:15 [info]: PostgreSQL connected via Prisma
+2026-05-29 20:10:17 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-29 20:10:17 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-29 20:10:17 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-29 20:10:17 [info]: 📡 Active ERP: NONE
+2026-05-29 20:10:17 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-29 20:10:17 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-29 20:10:30 [info]: PostgreSQL connected via Prisma
+2026-05-29 20:10:33 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-29 20:10:33 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-29 20:10:33 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-29 20:10:33 [info]: 📡 Active ERP: NONE
+2026-05-29 20:10:33 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-29 20:10:33 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-29 20:18:49 [info]: PostgreSQL connected via Prisma
+2026-05-29 20:18:51 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-29 20:18:51 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-29 20:18:51 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-29 20:18:51 [info]: 📡 Active ERP: NONE
+2026-05-29 20:18:51 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-29 20:18:51 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-29 20:19:00 [info]: PostgreSQL connected via Prisma
+2026-05-29 20:19:02 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-29 20:19:02 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-29 20:19:02 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-29 20:19:02 [info]: 📡 Active ERP: NONE
+2026-05-29 20:19:02 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-29 20:19:02 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-29 22:50:52 [info]: PostgreSQL connected via Prisma
+2026-05-29 22:50:54 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-29 22:50:54 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-29 22:50:54 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-29 22:50:54 [info]: 📡 Active ERP: NONE
+2026-05-29 22:50:54 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-29 22:50:54 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-29 22:57:16 [info]: PostgreSQL connected via Prisma
+2026-05-29 22:57:18 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-29 22:57:18 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-29 22:57:19 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-29 22:57:19 [info]: 📡 Active ERP: NONE
+2026-05-29 22:57:19 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-29 22:57:19 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-29 23:04:37 [info]: PostgreSQL connected via Prisma
+2026-05-29 23:04:39 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-29 23:04:39 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-29 23:04:39 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-29 23:04:39 [info]: 📡 Active ERP: NONE
+2026-05-29 23:04:39 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-29 23:04:39 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-29 23:08:48 [info]: PostgreSQL connected via Prisma
+2026-05-29 23:08:50 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-29 23:08:50 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-29 23:08:50 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-29 23:08:50 [info]: 📡 Active ERP: NONE
+2026-05-29 23:08:50 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-29 23:08:50 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-29 23:30:24 [debug]: Vendor notification created: vendor=21 type=QUOTATION_REJECTED
+2026-05-29 23:30:55 [debug]: Vendor notification created: vendor=21 type=QUOTATION_STATUS_CHANGED
+2026-05-30 04:47:21 [info]: PostgreSQL connected via Prisma
+2026-05-30 04:47:23 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-30 04:47:23 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-30 04:47:24 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-30 04:47:24 [info]: 📡 Active ERP: NONE
+2026-05-30 04:47:24 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-30 04:47:24 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-30 04:51:22 [info]: PostgreSQL connected via Prisma
+2026-05-30 04:51:24 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-30 04:51:24 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-30 04:51:24 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-30 04:51:24 [info]: 📡 Active ERP: NONE
+2026-05-30 04:51:24 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-30 04:51:24 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-30 04:53:38 [info]: PostgreSQL connected via Prisma
+2026-05-30 04:53:40 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-30 04:53:40 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-30 04:53:40 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-30 04:53:40 [info]: 📡 Active ERP: NONE
+2026-05-30 04:53:40 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-30 04:53:40 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-30 04:54:17 [info]: PostgreSQL connected via Prisma
+2026-05-30 04:54:20 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-30 04:54:20 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-30 04:54:20 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-30 04:54:20 [info]: 📡 Active ERP: NONE
+2026-05-30 04:54:20 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-30 04:54:20 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-30 04:55:28 [error]: Failed to notify role 'admin': PrismaClientValidationError: 
+Invalid `prisma.notification.createMany()` invocation in
+/home/p/HELICAL CONSULTING/Heliflow-2.0/Heliflow_Client_Backend/src/services/notification.service.ts:45:31
+
+  42 if (uniqueUserIds.length === 0) return;
+  43 
+  44 // Bulk create notifications
+→ 45 await prisma.notification.createMany({
+       data: [
+         {
+           userId: 1,
+           title: {
+             title: "Vendor Banking Details Updated",
+             message: "HHH updated their banking information. Please review."
+           },
+           message: null
+         }
+       ]
+     })
+
+Argument `title`: Invalid value provided. Expected String, provided Object.
+2026-05-30 04:55:28 [error]: Failed to notify role 'purchase_clerk': PrismaClientValidationError: 
+Invalid `prisma.notification.createMany()` invocation in
+/home/p/HELICAL CONSULTING/Heliflow-2.0/Heliflow_Client_Backend/src/services/notification.service.ts:45:31
+
+  42 if (uniqueUserIds.length === 0) return;
+  43 
+  44 // Bulk create notifications
+→ 45 await prisma.notification.createMany({
+       data: [
+         {
+           userId: 8,
+           title: {
+             title: "Vendor Banking Details Updated",
+             message: "HHH updated their banking information. Please review."
+           },
+           message: null
+         },
+         {
+           userId: 10,
+           title: {
+             title: "Vendor Banking Details Updated",
+             message: "HHH updated their banking information. Please review."
+           },
+           message: null
+         },
+         {
+           userId: 11,
+           title: {
+             title: "Vendor Banking Details Updated",
+             message: "HHH updated their banking information. Please review."
+           },
+           message: null
+         }
+       ]
+     })
+
+Argument `title`: Invalid value provided. Expected String, provided Object.
+2026-05-30 08:00:22 [info]: PostgreSQL connected via Prisma
+2026-05-30 08:00:24 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-30 08:00:24 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-30 08:00:24 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-30 08:00:24 [info]: 📡 Active ERP: NONE
+2026-05-30 08:00:24 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-30 08:00:24 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-30 08:07:32 [error]: Failed to notify role 'admin': PrismaClientValidationError: 
+Invalid `prisma.notification.createMany()` invocation in
+D:\Heliflow\Heliflow_Client_Backend\src\services\notification.service.ts:45:31
+
+  42 if (uniqueUserIds.length === 0) return;
+  43 
+  44 // Bulk create notifications
+→ 45 await prisma.notification.createMany({
+       data: [
+         {
+           userId: 1,
+           title: {
+             title: "New Vendor Document Uploaded",
+             message: "Future uploaded \"PAN Card\" — please verify."
+           },
+           message: null
+         }
+       ]
+     })
+
+Argument `title`: Invalid value provided. Expected String, provided Object.
+2026-05-30 08:07:32 [error]: Failed to notify role 'purchase_clerk': PrismaClientValidationError: 
+Invalid `prisma.notification.createMany()` invocation in
+D:\Heliflow\Heliflow_Client_Backend\src\services\notification.service.ts:45:31
+
+  42 if (uniqueUserIds.length === 0) return;
+  43 
+  44 // Bulk create notifications
+→ 45 await prisma.notification.createMany({
+       data: [
+         {
+           userId: 8,
+           title: {
+             title: "New Vendor Document Uploaded",
+             message: "Future uploaded \"PAN Card\" — please verify."
+           },
+           message: null
+         },
+         {
+           userId: 10,
+           title: {
+             title: "New Vendor Document Uploaded",
+             message: "Future uploaded \"PAN Card\" — please verify."
+           },
+           message: null
+         },
+         {
+           userId: 11,
+           title: {
+             title: "New Vendor Document Uploaded",
+             message: "Future uploaded \"PAN Card\" — please verify."
+           },
+           message: null
+         }
+       ]
+     })
+
+Argument `title`: Invalid value provided. Expected String, provided Object.
+2026-05-30 08:18:03 [info]: PostgreSQL connected via Prisma
+2026-05-30 08:18:05 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-30 08:18:05 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-30 08:18:05 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-30 08:18:05 [info]: 📡 Active ERP: NONE
+2026-05-30 08:18:05 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-30 08:18:05 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-30 08:25:42 [info]: PostgreSQL connected via Prisma
+2026-05-30 08:25:44 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-30 08:25:44 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-30 08:25:44 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-30 08:25:44 [info]: 📡 Active ERP: NONE
+2026-05-30 08:25:44 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-30 08:25:44 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-30 08:34:06 [info]: PostgreSQL connected via Prisma
+2026-05-30 08:34:08 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-30 08:34:08 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-30 08:34:09 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-30 08:34:09 [info]: 📡 Active ERP: NONE
+2026-05-30 08:34:09 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-30 08:34:09 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-30 08:44:36 [info]: PostgreSQL connected via Prisma
+2026-05-30 08:44:38 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-30 08:44:38 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-30 08:44:38 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-30 08:44:38 [info]: 📡 Active ERP: NONE
+2026-05-30 08:44:38 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-30 08:44:38 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-30 08:47:43 [info]: PostgreSQL connected via Prisma
+2026-05-30 08:47:45 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-30 08:47:45 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-30 08:47:45 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-30 08:47:45 [info]: 📡 Active ERP: NONE
+2026-05-30 08:47:45 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-30 08:47:45 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-30 08:47:52 [info]: PostgreSQL connected via Prisma
+2026-05-30 08:48:02 [info]: PostgreSQL connected via Prisma
+2026-05-30 08:48:04 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-30 08:48:04 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-30 08:48:04 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-30 08:48:04 [info]: 📡 Active ERP: NONE
+2026-05-30 08:48:04 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-30 08:48:04 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-30 08:49:38 [info]: PostgreSQL connected via Prisma
+2026-05-30 08:49:40 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-30 08:49:40 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-30 08:49:40 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-30 08:49:40 [info]: 📡 Active ERP: NONE
+2026-05-30 08:49:40 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-30 08:49:40 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-30 08:49:52 [info]: PostgreSQL connected via Prisma
+2026-05-30 08:50:13 [error]: SMTP verification failed: Error: connect ETIMEDOUT 192.178.211.108:587
+2026-05-30 08:50:13 [error]: Vendor emails will not send until SMTP is fixed (use a Gmail App Password, not your login password).
+2026-05-30 08:50:13 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-30 08:50:13 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-30 08:50:13 [info]: 📡 Active ERP: NONE
+2026-05-30 08:50:13 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-30 08:50:13 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-30 08:50:44 [info]: PostgreSQL connected via Prisma
+2026-05-30 08:50:46 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-30 08:50:46 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-30 08:50:46 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-30 08:50:46 [info]: 📡 Active ERP: NONE
+2026-05-30 08:50:46 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-30 08:50:46 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-30 09:17:12 [info]: PostgreSQL connected via Prisma
+2026-05-30 09:17:14 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-30 09:17:14 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-30 09:17:14 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-30 09:17:14 [info]: 📡 Active ERP: NONE
+2026-05-30 09:17:14 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-30 09:17:14 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-30 09:26:21 [info]: PostgreSQL connected via Prisma
+2026-05-30 09:26:23 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-30 09:26:23 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-30 09:26:23 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-30 09:26:23 [info]: 📡 Active ERP: NONE
+2026-05-30 09:26:23 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-30 09:26:23 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-30 09:27:04 [info]: PostgreSQL connected via Prisma
+2026-05-30 09:27:06 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-30 09:27:06 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-30 09:27:06 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-30 09:27:06 [info]: 📡 Active ERP: NONE
+2026-05-30 09:27:06 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-30 09:27:06 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-30 07:31:40 [info]: PostgreSQL connected via Prisma
+2026-05-30 07:31:42 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-30 07:31:42 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-30 07:31:42 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-30 07:31:42 [info]: 📡 Active ERP: NONE
+2026-05-30 07:31:42 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-30 07:31:42 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-30 07:39:25 [info]: PostgreSQL connected via Prisma
+2026-05-30 07:39:27 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-30 07:39:27 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-30 07:39:27 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-30 07:39:27 [info]: 📡 Active ERP: NONE
+2026-05-30 07:39:27 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-30 07:39:27 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-30 07:50:45 [info]: PostgreSQL connected via Prisma
+2026-05-30 07:50:47 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-30 07:50:47 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-30 07:50:47 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-30 07:50:47 [info]: 📡 Active ERP: NONE
+2026-05-30 07:50:47 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-30 07:50:47 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-30 07:53:13 [info]: PostgreSQL connected via Prisma
+2026-05-30 07:53:15 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-30 07:53:15 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-30 07:53:15 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-30 07:53:15 [info]: 📡 Active ERP: NONE
+2026-05-30 07:53:15 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-30 07:53:15 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-30 08:03:30 [error]: Database connection failed: PrismaClientInitializationError: Can't reach database server at `ep-aged-dew-apb6hnwe-pooler.c-7.us-east-1.aws.neon.tech:5432`
+
+Please make sure your database server is running at `ep-aged-dew-apb6hnwe-pooler.c-7.us-east-1.aws.neon.tech:5432`.
+2026-05-30 08:04:54 [info]: PostgreSQL connected via Prisma
+2026-05-30 08:04:56 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-30 08:04:56 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-30 08:04:56 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-30 08:04:56 [info]: 📡 Active ERP: NONE
+2026-05-30 08:04:56 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-30 08:04:56 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-30 08:26:12 [info]: Email sent to agarwalarti837@gmail.com: [Heliflow Inc.] RFQ Invitation RFQ-20260530-1450 — e434e
+2026-05-30 08:26:13 [debug]: Vendor notification created: vendor=12 type=RFQ_INVITED
+2026-05-30 08:28:13 [debug]: Notified 2 users with role 'purchase_clerk': Quotation received: RFQ-20260530-1450
+2026-05-30 08:28:14 [debug]: Notified 1 users with role 'admin': Quotation received: RFQ-20260530-1450
+2026-05-30 08:28:15 [debug]: Vendor notification created: vendor=12 type=QUOTATION_SUBMITTED
+2026-05-30 08:28:19 [debug]: Notified 2 users with role 'purchase_clerk': New Quotations Approval Required
+2026-05-30 08:28:19 [info]: Approval initiated: module=Quotations, ref=11, level=1/2, value=N/A, deadline=2026-05-30T17:28:16.509Z
+2026-05-30 08:30:22 [info]: PostgreSQL connected via Prisma
+2026-05-30 08:30:24 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-30 08:30:24 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-30 08:30:24 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-30 08:30:24 [info]: 📡 Active ERP: NONE
+2026-05-30 08:30:24 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-30 08:30:24 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-30 08:33:47 [info]: Email sent to nishuagarwal656@gmail.com: [Heliflow Inc.] Supplier Onboarding Invitation — HLX-9B4C91
+2026-05-30 09:40:56 [error]: ⏰ Scheduler error: PrismaClientKnownRequestError: 
+Invalid `prisma.requestApproval.findMany()` invocation in
+/home/p/HELICAL CONSULTING/Heliflow-3.0/Heliflow_Client_Backend/src/services/approval-workflow.service.ts:586:48
+
+  583 export async function checkExpiredApprovals(): Promise<number> {
+  584   const now = new Date();
+  585 
+→ 586   const expired = await prisma.requestApproval.findMany(
+Server has closed the connection.
+2026-05-30 09:43:59 [error]: Database connection failed: PrismaClientInitializationError: Can't reach database server at `ep-aged-dew-apb6hnwe-pooler.c-7.us-east-1.aws.neon.tech:5432`
+
+Please make sure your database server is running at `ep-aged-dew-apb6hnwe-pooler.c-7.us-east-1.aws.neon.tech:5432`.
+2026-05-30 09:43:59 [warn]: Starting API without an active database connection. Requests that need the database will return 503 until it recovers.
+2026-05-30 09:43:59 [error]: SMTP verification failed: Error: getaddrinfo EAI_AGAIN smtp.gmail.com
+2026-05-30 09:43:59 [error]: Vendor emails will not send until SMTP is fixed (use a Gmail App Password, not your login password).
+2026-05-30 09:43:59 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-30 09:44:02 [info]: PostgreSQL connected via Prisma
+2026-05-30 09:44:04 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-30 09:44:04 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-30 09:44:04 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-30 09:44:04 [info]: 📡 Active ERP: NONE
+2026-05-30 09:44:04 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-30 09:44:04 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-30 09:44:07 [error]: Database connection failed: PrismaClientInitializationError: Can't reach database server at `ep-aged-dew-apb6hnwe-pooler.c-7.us-east-1.aws.neon.tech:5432`
+
+Please make sure your database server is running at `ep-aged-dew-apb6hnwe-pooler.c-7.us-east-1.aws.neon.tech:5432`.
+2026-05-30 09:44:07 [warn]: Starting API without an active database connection. Requests that need the database will return 503 until it recovers.
+2026-05-30 09:44:07 [error]: SMTP verification failed: Error: getaddrinfo EAI_AGAIN smtp.gmail.com
+2026-05-30 09:44:07 [error]: Vendor emails will not send until SMTP is fixed (use a Gmail App Password, not your login password).
+2026-05-30 09:44:07 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-30 09:44:09 [info]: PostgreSQL connected via Prisma
+2026-05-30 09:44:11 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-30 09:44:11 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-30 09:44:11 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-30 09:44:11 [info]: 📡 Active ERP: NONE
+2026-05-30 09:44:11 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-30 09:44:11 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-30 09:44:17 [error]: Database connection failed: PrismaClientInitializationError: Can't reach database server at `ep-aged-dew-apb6hnwe-pooler.c-7.us-east-1.aws.neon.tech:5432`
+
+Please make sure your database server is running at `ep-aged-dew-apb6hnwe-pooler.c-7.us-east-1.aws.neon.tech:5432`.
+2026-05-30 09:44:17 [warn]: Starting API without an active database connection. Requests that need the database will return 503 until it recovers.
+2026-05-30 09:44:17 [error]: SMTP verification failed: Error: getaddrinfo EAI_AGAIN smtp.gmail.com
+2026-05-30 09:44:17 [error]: Vendor emails will not send until SMTP is fixed (use a Gmail App Password, not your login password).
+2026-05-30 09:44:17 [warn]: Approval deadline scheduler not started because the database is unavailable.
+2026-05-30 09:44:20 [info]: PostgreSQL connected via Prisma
+2026-05-30 09:44:22 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-30 09:44:22 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-30 09:44:22 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-30 09:44:22 [info]: 📡 Active ERP: NONE
+2026-05-30 09:44:22 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-30 09:44:22 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-30 09:45:06 [info]: PostgreSQL connected via Prisma
+2026-05-30 09:45:08 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-30 09:45:08 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-30 09:46:01 [info]: PostgreSQL connected via Prisma
+2026-05-30 09:46:03 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-30 09:46:03 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-30 09:46:03 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-30 09:46:03 [info]: 📡 Active ERP: NONE
+2026-05-30 09:46:03 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-30 09:46:03 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-30 09:48:08 [info]: PostgreSQL connected via Prisma
+2026-05-30 09:48:10 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-30 09:48:10 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-30 09:48:30 [info]: PostgreSQL connected via Prisma
+2026-05-30 09:48:32 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-30 09:48:32 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-30 09:48:32 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-30 09:48:32 [info]: 📡 Active ERP: NONE
+2026-05-30 09:48:32 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-30 09:48:32 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-30 09:51:17 [error]: Database connection failed: PrismaClientInitializationError: Can't reach database server at `ep-aged-dew-apb6hnwe-pooler.c-7.us-east-1.aws.neon.tech:5432`
+
+Please make sure your database server is running at `ep-aged-dew-apb6hnwe-pooler.c-7.us-east-1.aws.neon.tech:5432`.
+2026-05-30 09:51:17 [warn]: Starting API without an active database connection. Requests that need the database will return 503 until it recovers.
+2026-05-30 09:51:18 [error]: SMTP verification failed: Error: getaddrinfo EAI_AGAIN smtp.gmail.com
+2026-05-30 09:51:18 [error]: Vendor emails will not send until SMTP is fixed (use a Gmail App Password, not your login password).
+2026-05-30 09:51:18 [warn]: Approval deadline scheduler not started because the database is unavailable.
+2026-05-30 09:51:36 [info]: PostgreSQL connected via Prisma
+2026-05-30 09:51:38 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-30 09:51:38 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-30 09:53:22 [info]: Email sent to nishuagarwal656@gmail.com: [Heliflow Inc.] Set Your Vendor Portal Password — HLX-NISHUA
+2026-05-30 09:54:38 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-30 09:54:38 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-30 09:54:38 [info]: 📡 Active ERP: NONE
+2026-05-30 09:54:38 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-30 09:54:39 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-30 09:54:41 [info]: PostgreSQL connected via Prisma
+2026-05-30 09:54:43 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-30 09:54:43 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-30 09:57:56 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-30 09:57:56 [info]: 📡 Active ERP: NONE
+2026-05-30 09:57:56 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-30 09:57:56 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-30 09:57:59 [info]: PostgreSQL connected via Prisma
+2026-05-30 09:58:02 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-30 09:58:02 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-30 10:04:08 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-30 10:04:08 [info]: 📡 Active ERP: NONE
+2026-05-30 10:04:08 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-30 10:04:08 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-30 10:04:11 [info]: PostgreSQL connected via Prisma
+2026-05-30 10:04:13 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-30 10:04:13 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-30 10:04:46 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-30 10:04:46 [info]: 📡 Active ERP: NONE
+2026-05-30 10:04:46 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-30 10:04:46 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-30 10:04:49 [info]: PostgreSQL connected via Prisma
+2026-05-30 10:04:51 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-30 10:04:51 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-30 10:04:56 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-30 10:04:56 [info]: 📡 Active ERP: NONE
+2026-05-30 10:04:56 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-30 10:04:56 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-30 10:04:58 [info]: PostgreSQL connected via Prisma
+2026-05-30 10:05:00 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-30 10:05:00 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-30 10:18:49 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-30 10:18:49 [info]: 📡 Active ERP: NONE
+2026-05-30 10:18:49 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-30 10:18:49 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-30 10:18:52 [info]: PostgreSQL connected via Prisma
+2026-05-30 10:18:54 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-30 10:18:54 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-30 10:19:49 [info]: Email sent to mahiagarwal437@gmail.com: [Heliflow Inc.] Set Your Vendor Portal Password — HLX-MAHIAG
+2026-05-30 10:23:04 [info]: Email sent to agarwalarti837@gmail.com: [Heliflow Inc.] RFQ Invitation RFQ-20260530-2977 — fvf
+2026-05-30 10:23:09 [info]: Email sent to mahiagarwal437@gmail.com: [Heliflow Inc.] RFQ Invitation RFQ-20260530-2977 — fvf
+2026-05-30 10:23:10 [debug]: Vendor notification created: vendor=12 type=RFQ_INVITED
+2026-05-30 10:23:10 [debug]: Vendor notification created: vendor=24 type=RFQ_INVITED
+2026-05-30 10:25:20 [debug]: Notified 2 users with role 'purchase_clerk': Quotation received: RFQ-20260530-2977
+2026-05-30 10:25:21 [debug]: Notified 1 users with role 'admin': Quotation received: RFQ-20260530-2977
+2026-05-30 10:25:22 [debug]: Vendor notification created: vendor=24 type=QUOTATION_SUBMITTED
+2026-05-30 10:25:26 [debug]: Notified 2 users with role 'purchase_clerk': New Quotations Approval Required
+2026-05-30 10:25:26 [info]: Approval initiated: module=Quotations, ref=12, level=1/2, value=N/A, deadline=2026-05-30T19:25:23.928Z
+2026-05-30 10:27:40 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-30 10:27:40 [info]: 📡 Active ERP: NONE
+2026-05-30 10:27:40 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-30 10:27:40 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-30 10:27:43 [info]: PostgreSQL connected via Prisma
+2026-05-30 10:27:45 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-30 10:27:45 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-30 10:28:08 [debug]: Notified 1 users with role 'admin': Quotation received: RFQ-20260530-2977
+2026-05-30 10:28:08 [debug]: Notified 2 users with role 'purchase_clerk': Quotation received: RFQ-20260530-2977
+2026-05-30 10:28:10 [debug]: Vendor notification created: vendor=12 type=QUOTATION_SUBMITTED
+2026-05-30 10:28:14 [debug]: Notified 2 users with role 'purchase_clerk': New Quotations Approval Required
+2026-05-30 10:28:14 [info]: Approval initiated: module=Quotations, ref=13, level=1/2, value=N/A, deadline=2026-05-30T19:28:11.292Z
+2026-05-30 10:30:11 [debug]: Vendor notification created: vendor=12 type=QUOTATION_STATUS_CHANGED
+2026-05-30 10:34:44 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-30 10:34:44 [info]: 📡 Active ERP: NONE
+2026-05-30 10:34:44 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-30 10:34:44 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-30 10:34:46 [info]: PostgreSQL connected via Prisma
+2026-05-30 10:34:49 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-30 10:34:49 [info]: 📡 Active ERP: NONE
+2026-05-30 10:34:49 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-30 10:34:49 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-30 10:34:52 [info]: PostgreSQL connected via Prisma
+2026-05-30 10:34:54 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-30 10:34:54 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-30 10:36:20 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-30 10:36:20 [info]: 📡 Active ERP: NONE
+2026-05-30 10:36:20 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-30 10:36:20 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-30 10:36:23 [info]: PostgreSQL connected via Prisma
+2026-05-30 10:36:24 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-30 10:36:24 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-30 10:36:31 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-30 10:36:31 [info]: 📡 Active ERP: NONE
+2026-05-30 10:36:31 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-30 10:36:31 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-30 10:36:34 [info]: PostgreSQL connected via Prisma
+2026-05-30 10:36:35 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-30 10:36:35 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-30 10:36:42 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-30 10:36:42 [info]: 📡 Active ERP: NONE
+2026-05-30 10:36:42 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-30 10:36:42 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-30 10:36:44 [info]: PostgreSQL connected via Prisma
+2026-05-30 10:36:46 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-30 10:36:46 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-30 10:36:52 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-30 10:36:52 [info]: 📡 Active ERP: NONE
+2026-05-30 10:36:52 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-30 10:36:52 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-30 10:36:54 [info]: PostgreSQL connected via Prisma
+2026-05-30 10:36:56 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-30 10:36:56 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-30 10:37:08 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-30 10:37:08 [info]: 📡 Active ERP: NONE
+2026-05-30 10:37:08 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-30 10:37:08 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-30 10:37:10 [info]: PostgreSQL connected via Prisma
+2026-05-30 10:37:12 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-30 10:37:12 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-30 10:39:45 [debug]: Vendor notification created: vendor=12 type=QUOTATION_STATUS_CHANGED
+2026-05-30 10:44:46 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-30 10:44:46 [info]: 📡 Active ERP: NONE
+2026-05-30 10:44:46 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-30 10:44:46 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-30 10:44:48 [info]: PostgreSQL connected via Prisma
+2026-05-30 10:44:50 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-30 10:44:50 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-30 10:44:54 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-30 10:44:54 [info]: 📡 Active ERP: NONE
+2026-05-30 10:44:54 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-30 10:44:54 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-30 10:44:56 [info]: PostgreSQL connected via Prisma
+2026-05-30 10:44:58 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-30 10:44:58 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-30 10:48:10 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-30 10:48:10 [info]: 📡 Active ERP: NONE
+2026-05-30 10:48:10 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-30 10:48:10 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-30 10:48:13 [info]: PostgreSQL connected via Prisma
+2026-05-30 10:48:15 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-30 10:48:15 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-30 11:41:47 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-30 11:41:47 [info]: 📡 Active ERP: NONE
+2026-05-30 11:41:47 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-30 11:41:47 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-30 11:41:51 [info]: PostgreSQL connected via Prisma
+2026-05-30 11:41:54 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-30 11:41:54 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-30 11:48:55 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-30 11:48:55 [info]: 📡 Active ERP: NONE
+2026-05-30 11:48:55 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-30 11:48:55 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-30 11:48:57 [info]: PostgreSQL connected via Prisma
+2026-05-30 11:48:59 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-30 11:48:59 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-30 11:52:08 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-30 11:52:08 [info]: 📡 Active ERP: NONE
+2026-05-30 11:52:08 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-30 11:52:08 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-30 11:52:10 [info]: PostgreSQL connected via Prisma
+2026-05-30 11:52:12 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-30 11:52:12 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-30 11:54:18 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-30 11:54:18 [info]: 📡 Active ERP: NONE
+2026-05-30 11:54:18 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-30 11:54:18 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-30 11:54:20 [info]: PostgreSQL connected via Prisma
+2026-05-30 11:54:23 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-30 11:54:23 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-30 11:56:32 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-30 11:56:32 [info]: 📡 Active ERP: NONE
+2026-05-30 11:56:32 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-30 11:56:32 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-30 11:56:35 [info]: PostgreSQL connected via Prisma
+2026-05-30 11:56:36 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-30 11:56:36 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-30 11:58:55 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-30 11:58:55 [info]: 📡 Active ERP: NONE
+2026-05-30 11:58:55 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-30 11:58:55 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-30 11:58:57 [info]: PostgreSQL connected via Prisma
+2026-05-30 11:58:59 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-30 11:58:59 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-30 12:06:54 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-30 12:06:54 [info]: 📡 Active ERP: NONE
+2026-05-30 12:06:54 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-30 12:06:54 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-30 12:06:56 [info]: PostgreSQL connected via Prisma
+2026-05-30 12:06:58 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-30 12:06:58 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-30 12:09:32 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-30 12:09:32 [info]: 📡 Active ERP: NONE
+2026-05-30 12:09:32 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-30 12:09:32 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-30 12:09:34 [info]: PostgreSQL connected via Prisma
+2026-05-30 12:09:36 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-30 12:09:36 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-30 12:13:18 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-30 12:13:18 [info]: 📡 Active ERP: NONE
+2026-05-30 12:13:18 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-30 12:13:18 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-30 12:13:20 [info]: PostgreSQL connected via Prisma
+2026-05-30 12:13:22 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-30 12:13:22 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-30 12:14:21 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-30 12:14:21 [info]: 📡 Active ERP: NONE
+2026-05-30 12:14:21 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-30 12:14:21 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-30 12:14:23 [info]: PostgreSQL connected via Prisma
+2026-05-30 12:14:25 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-30 12:14:25 [info]: ⏰ Approval deadline scheduler started (interval: 300s)
+2026-05-30 20:36:17 [info]: 🚀 Heliflow API running on http://localhost:3000
+2026-05-30 20:36:17 [info]: 📡 Active ERP: NONE
+2026-05-30 20:36:17 [info]: 🌐 Frontend: http://localhost:5173
+2026-05-30 20:36:17 [info]: 🏪 Vendor Portal: http://localhost:5173
+2026-05-30 20:36:20 [info]: PostgreSQL connected via Prisma
+2026-05-30 20:36:23 [info]: SMTP ready (smtp.gmail.com, from nischalagarwal674@gmail.com)
+2026-05-30 20:36:23 [info]: ⏰ Approval deadline scheduler started (interval: 300s)

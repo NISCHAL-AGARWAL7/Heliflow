@@ -1,5 +1,9 @@
 /** Call on server start — logs whether SMTP is ready */
 export declare function verifyEmailTransport(): Promise<boolean>;
+type OnboardingInvitationItem = {
+    itemCode: string;
+    itemName: string;
+};
 export type EmailSendResult = {
     ok: true;
 } | {
@@ -31,6 +35,7 @@ export declare function sendVendorOnboardingInvitation(params: {
     acceptLink: string;
     declineLink: string;
     notes?: string;
+    items?: OnboardingInvitationItem[];
 }): Promise<EmailSendResult>;
 export declare function sendVendorApprovalCredentials(params: {
     vendorEmail: string;
@@ -66,4 +71,5 @@ export declare function sendPOInfoCopy(params: {
     rfqNumber: string;
     winningVendorName: string;
 }): Promise<EmailSendResult>;
+export {};
 //# sourceMappingURL=email.service.d.ts.map

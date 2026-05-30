@@ -12,6 +12,9 @@ router.post('/login', rate_limit_middleware_1.authLimiter, auth_controller_1.use
 router.post('/register', rate_limit_middleware_1.authLimiter, auth_controller_1.userRegister);
 router.post('/logout', auth_middleware_1.authenticateUser, auth_controller_1.userLogout);
 router.get('/me', auth_middleware_1.authenticateUser, auth_controller_1.getMe);
+router.get('/profile/documents', auth_middleware_1.authenticateUser, auth_controller_1.getMyProfileDocuments);
+router.put('/profile', auth_middleware_1.authenticateUser, auth_controller_1.updateMyProfile);
+router.post('/change-password', auth_middleware_1.authenticateUser, auth_controller_1.userChangePassword);
 router.post('/seed', auth_controller_1.seedDemoUsers);
 exports.default = router;
 //# sourceMappingURL=auth.routes.js.map

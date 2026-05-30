@@ -19,8 +19,10 @@ const VENDOR_PORTAL = process.env.VENDOR_PORTAL_URL || 'http://localhost:5174';
 
 // ─── Create RFQ ─────────────────────────────────────────────────────────────
 export async function createRFQ(req: AuthRequest, res: Response): Promise<void> {
-  const { data, errors } = validate(createRFQSchema, req.body);
-  if (errors) { sendError(res, errors, 'VALIDATION_ERROR'); return; }
+  const parsed = validate(createRFQSchema, req.body);
+  if (!parsed.ok) { sendError(res, parsed.errors, 'VALIDATION_ERROR'); return; }
+
+  const data = parsed.data;
 
   const rfqNumber = generateRFQNumber();
 
@@ -113,8 +115,10 @@ export async function getRFQ(req: AuthRequest, res: Response): Promise<void> {
 
 // ─── Update RFQ ─────────────────────────────────────────────────────────────
 export async function updateRFQ(req: AuthRequest, res: Response): Promise<void> {
-  const { data, errors } = validate(updateRFQSchema, req.body);
-  if (errors) { sendError(res, errors, 'VALIDATION_ERROR'); return; }
+  const parsed = validate(updateRFQSchema, req.body);
+  if (!parsed.ok) { sendError(res, parsed.errors, 'VALIDATION_ERROR'); return; }
+
+  const data = parsed.data;
 
   const rfq = await prisma.rFQ.findUnique({ where: { id: parseInt(req.params.id) } });
   if (!rfq) { sendError(res, 'RFQ not found', 'NOT_FOUND', 404); return; }
@@ -149,6 +153,69 @@ export async function updateRFQ(req: AuthRequest, res: Response): Promise<void> 
 
   await createAuditEntry(req.user!.id, `RFQ_UPDATED: ${rfq.rfqNumber}`, 'RFQ');
   sendSuccess(res, updated, 'RFQ updated');
+}
+
+// ─── Delete RFQ ─────────────────────────────────────────────────────────────
+export async function deleteRFQ(req: AuthRequest, res: Response): Promise<void> {
+  const rfqId = parseInt(req.params.id);
+
+  const rfq = await prisma.rFQ.findUnique({
+    where: { id: rfqId },
+    include: {
+      purchaseOrders: { select: { id: true, poNumber: true } },
+      quotations: { select: { id: true } },
+    },
+  });
+
+  if (!rfq) { sendError(res, 'RFQ not found', 'NOT_FOUND', 404); return; }
+
+  if (rfq.purchaseOrders.length > 0) {
+    sendError(
+      res,
+      'RFQ cannot be deleted because a purchase order has already been created',
+      'RFQ_HAS_PURCHASE_ORDER',
+      409
+    );
+    return;
+  }
+
+  const quotationIds = rfq.quotations.map((q) => q.id);
+  const rfqApprovalModules = ['RFQ', 'RFQs', 'RFQ Approval'];
+  const quotationApprovalModules = ['Quotations', 'Quotation', 'QUOTATION', 'Quotation Approval'];
+
+  await prisma.$transaction(
+    async (tx) => {
+      await tx.requestApproval.deleteMany({
+        where: {
+          module: { in: rfqApprovalModules },
+          referenceId: rfqId,
+        },
+      });
+
+      if (quotationIds.length > 0) {
+        await tx.requestApproval.deleteMany({
+          where: {
+            module: { in: quotationApprovalModules },
+            referenceId: { in: quotationIds },
+          },
+        });
+        await tx.quotationItem.deleteMany({ where: { quotationId: { in: quotationIds } } });
+      }
+
+      await tx.rFQ.update({
+        where: { id: rfqId },
+        data: { selectedQuotationId: null },
+      });
+      await tx.quotation.deleteMany({ where: { rfqId } });
+      await tx.rFQVendor.deleteMany({ where: { rfqId } });
+      await tx.rFQItem.deleteMany({ where: { rfqId } });
+      await tx.rFQ.delete({ where: { id: rfqId } });
+    },
+    { maxWait: 10000, timeout: 30000 }
+  );
+
+  await createAuditEntry(req.user!.id, `RFQ_DELETED: ${rfq.rfqNumber}`, 'RFQ');
+  sendSuccess(res, null, 'RFQ deleted successfully');
 }
 
 // ─── Send RFQ to Vendors ────────────────────────────────────────────────────
@@ -241,8 +308,10 @@ export async function sendRFQ(req: AuthRequest, res: Response): Promise<void> {
 
 // ─── Add Vendors to RFQ ──────────────────────────────────────────────────────
 export async function addVendors(req: AuthRequest, res: Response): Promise<void> {
-  const { data, errors } = validate(addVendorsSchema, req.body);
-  if (errors) { sendError(res, errors, 'VALIDATION_ERROR'); return; }
+  const parsed = validate(addVendorsSchema, req.body);
+  if (!parsed.ok) { sendError(res, parsed.errors, 'VALIDATION_ERROR'); return; }
+
+  const data = parsed.data;
 
   const rfqId = parseInt(req.params.id);
 
@@ -267,8 +336,10 @@ export async function removeVendor(req: AuthRequest, res: Response): Promise<voi
 
 // ─── Select Winning Quotation ────────────────────────────────────────────────
 export async function selectQuotation(req: AuthRequest, res: Response): Promise<void> {
-  const { data, errors } = validate(selectQuotationSchema, req.body);
-  if (errors) { sendError(res, errors, 'VALIDATION_ERROR'); return; }
+  const parsed = validate(selectQuotationSchema, req.body);
+  if (!parsed.ok) { sendError(res, parsed.errors, 'VALIDATION_ERROR'); return; }
+
+  const data = parsed.data;
 
   const rfqId = parseInt(req.params.rfqId);
   const quotation = await prisma.quotation.findFirst({

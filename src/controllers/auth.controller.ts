@@ -2,7 +2,8 @@ import { Request, Response } from 'express';
 import bcrypt from 'bcryptjs';
 import { prisma } from '../utils/prisma';
 import { sendSuccess, sendError } from '../utils/response';
-import { validate, loginSchema, registerSchema } from '../validators';
+import { validate, loginSchema, registerSchema, userChangePasswordSchema, updateMyProfileSchema } from '../validators';
+import { listUserDocuments } from '../services/user-document.service';
 import { generateUserToken } from '../middleware/auth.middleware';
 import { createAuditEntry } from '../middleware/audit.middleware';
 import { AuthRequest } from '../types';
@@ -33,8 +34,10 @@ async function formatUserResponse(user: any, roles: string[], token: string) {
 
 // ─── Login ──────────────────────────────────────────────────────────────────
 export async function userLogin(req: Request, res: Response): Promise<void> {
-  const { data, errors } = validate(loginSchema, req.body);
-  if (errors) { sendError(res, errors, 'VALIDATION_ERROR'); return; }
+  const parsed = validate(loginSchema, req.body);
+  if (!parsed.ok) { sendError(res, parsed.errors, 'VALIDATION_ERROR'); return; }
+
+  const data = parsed.data;
 
   // Look up by username (frontend sends username, not email)
   const user = await prisma.user.findUnique({
@@ -101,10 +104,60 @@ export async function getMe(req: AuthRequest, res: Response): Promise<void> {
   res.json(await formatUserResponse(user, roles, token));
 }
 
+// ─── My Profile — documents ─────────────────────────────────────────────────
+export async function getMyProfileDocuments(req: AuthRequest, res: Response): Promise<void> {
+  const documents = await listUserDocuments(req.user!.id);
+  sendSuccess(res, { documents });
+}
+
+// ─── My Profile — update limited fields ─────────────────────────────────────
+export async function updateMyProfile(req: AuthRequest, res: Response): Promise<void> {
+  const parsed = validate(updateMyProfileSchema, req.body);
+  if (!parsed.ok) { sendError(res, parsed.errors, 'VALIDATION_ERROR'); return; }
+
+  const data = parsed.data;
+  const user = await prisma.user.update({
+    where: { id: req.user!.id },
+    data: {
+      ...(data.phone !== undefined && { phone: data.phone.trim() || null }),
+      ...(data.department !== undefined && { department: data.department.trim() || null }),
+    },
+    include: { userRoles: { include: { role: true } } },
+  });
+
+  const roles = user.userRoles.map((ur) => ur.role.roleName);
+  const token = req.headers.authorization?.split(' ')[1] || '';
+  await createAuditEntry(user.id, 'PROFILE_UPDATED', 'AUTH');
+  res.json(await formatUserResponse(user, roles, token));
+}
+
+// ─── Change password (authenticated user) ───────────────────────────────────
+export async function userChangePassword(req: AuthRequest, res: Response): Promise<void> {
+  const parsed = validate(userChangePasswordSchema, req.body);
+  if (!parsed.ok) { sendError(res, parsed.errors, 'VALIDATION_ERROR'); return; }
+  const form = parsed.data;
+
+  const user = await prisma.user.findUnique({ where: { id: req.user!.id } });
+  if (!user) { sendError(res, 'User not found', 'NOT_FOUND', 404); return; }
+
+  const valid = await bcrypt.compare(form.currentPassword, user.passwordHash);
+  if (!valid) {
+    sendError(res, 'Current password is incorrect', 'INVALID_CREDENTIALS', 401);
+    return;
+  }
+
+  const passwordHash = await bcrypt.hash(form.newPassword, 12);
+  await prisma.user.update({ where: { id: user.id }, data: { passwordHash } });
+  await createAuditEntry(user.id, 'USER_PASSWORD_CHANGED', 'AUTH');
+  sendSuccess(res, null, 'Password updated successfully');
+}
+
 // ─── Register ───────────────────────────────────────────────────────────────
 export async function userRegister(req: Request, res: Response): Promise<void> {
-  const { data, errors } = validate(registerSchema, req.body);
-  if (errors) { sendError(res, errors, 'VALIDATION_ERROR'); return; }
+  const parsed = validate(registerSchema, req.body);
+  if (!parsed.ok) { sendError(res, parsed.errors, 'VALIDATION_ERROR'); return; }
+
+  const data = parsed.data;
 
   // Check if username or email already exists
   const existing = await prisma.user.findFirst({

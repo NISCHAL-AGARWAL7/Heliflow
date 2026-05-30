@@ -247,41 +247,177 @@ export declare const updatePOStatusSchema: z.ZodObject<{
 }, {
     status: "DRAFT" | "PENDING_APPROVAL" | "APPROVED" | "SENT_TO_VENDOR" | "ACKNOWLEDGED" | "GRN_RECEIVED" | "INVOICED" | "CLOSED" | "CANCELLED";
 }>;
+export declare const createPaymentSchema: z.ZodEffects<z.ZodObject<{
+    invoiceId: z.ZodOptional<z.ZodNumber>;
+    vendorId: z.ZodOptional<z.ZodNumber>;
+    vendorName: z.ZodOptional<z.ZodString>;
+    invoiceRef: z.ZodOptional<z.ZodString>;
+    amount: z.ZodNumber;
+    currency: z.ZodDefault<z.ZodOptional<z.ZodEnum<["INR", "USD", "EUR"]>>>;
+    method: z.ZodDefault<z.ZodOptional<z.ZodString>>;
+    scheduledAt: z.ZodOptional<z.ZodString>;
+    comments: z.ZodOptional<z.ZodString>;
+}, "strip", z.ZodTypeAny, {
+    currency: "INR" | "USD" | "EUR";
+    amount: number;
+    method: string;
+    invoiceId?: number | undefined;
+    vendorId?: number | undefined;
+    vendorName?: string | undefined;
+    invoiceRef?: string | undefined;
+    scheduledAt?: string | undefined;
+    comments?: string | undefined;
+}, {
+    amount: number;
+    currency?: "INR" | "USD" | "EUR" | undefined;
+    invoiceId?: number | undefined;
+    vendorId?: number | undefined;
+    vendorName?: string | undefined;
+    invoiceRef?: string | undefined;
+    method?: string | undefined;
+    scheduledAt?: string | undefined;
+    comments?: string | undefined;
+}>, {
+    currency: "INR" | "USD" | "EUR";
+    amount: number;
+    method: string;
+    invoiceId?: number | undefined;
+    vendorId?: number | undefined;
+    vendorName?: string | undefined;
+    invoiceRef?: string | undefined;
+    scheduledAt?: string | undefined;
+    comments?: string | undefined;
+}, {
+    amount: number;
+    currency?: "INR" | "USD" | "EUR" | undefined;
+    invoiceId?: number | undefined;
+    vendorId?: number | undefined;
+    vendorName?: string | undefined;
+    invoiceRef?: string | undefined;
+    method?: string | undefined;
+    scheduledAt?: string | undefined;
+    comments?: string | undefined;
+}>;
+export declare const updatePaymentStatusSchema: z.ZodObject<{
+    status: z.ZodEnum<["PENDING_APPROVAL", "APPROVED", "PROCESSING", "COMPLETED", "FAILED", "CANCELLED"]>;
+    comments: z.ZodOptional<z.ZodString>;
+}, "strip", z.ZodTypeAny, {
+    status: "PENDING_APPROVAL" | "APPROVED" | "CANCELLED" | "PROCESSING" | "COMPLETED" | "FAILED";
+    comments?: string | undefined;
+}, {
+    status: "PENDING_APPROVAL" | "APPROVED" | "CANCELLED" | "PROCESSING" | "COMPLETED" | "FAILED";
+    comments?: string | undefined;
+}>;
+export declare const createSalesOrderSchema: z.ZodObject<{
+    soNumber: z.ZodOptional<z.ZodString>;
+    customerName: z.ZodString;
+    customerEmail: z.ZodOptional<z.ZodString>;
+    amount: z.ZodNumber;
+    currency: z.ZodDefault<z.ZodOptional<z.ZodEnum<["INR", "USD", "EUR"]>>>;
+    orderDate: z.ZodOptional<z.ZodString>;
+    expectedShipDate: z.ZodOptional<z.ZodString>;
+    comments: z.ZodOptional<z.ZodString>;
+}, "strip", z.ZodTypeAny, {
+    currency: "INR" | "USD" | "EUR";
+    amount: number;
+    customerName: string;
+    comments?: string | undefined;
+    soNumber?: string | undefined;
+    customerEmail?: string | undefined;
+    orderDate?: string | undefined;
+    expectedShipDate?: string | undefined;
+}, {
+    amount: number;
+    customerName: string;
+    currency?: "INR" | "USD" | "EUR" | undefined;
+    comments?: string | undefined;
+    soNumber?: string | undefined;
+    customerEmail?: string | undefined;
+    orderDate?: string | undefined;
+    expectedShipDate?: string | undefined;
+}>;
+export declare const updateSalesOrderStatusSchema: z.ZodObject<{
+    status: z.ZodEnum<["PENDING_APPROVAL", "APPROVED", "CONFIRMED", "SHIPPED", "DELIVERED", "CANCELLED", "REJECTED"]>;
+    comments: z.ZodOptional<z.ZodString>;
+}, "strip", z.ZodTypeAny, {
+    status: "PENDING_APPROVAL" | "APPROVED" | "CANCELLED" | "CONFIRMED" | "SHIPPED" | "DELIVERED" | "REJECTED";
+    comments?: string | undefined;
+}, {
+    status: "PENDING_APPROVAL" | "APPROVED" | "CANCELLED" | "CONFIRMED" | "SHIPPED" | "DELIVERED" | "REJECTED";
+    comments?: string | undefined;
+}>;
 export declare const createVendorSchema: z.ZodObject<{
     name: z.ZodString;
     email: z.ZodString;
     phone: z.ZodOptional<z.ZodString>;
+    contactPerson: z.ZodOptional<z.ZodString>;
+    category: z.ZodOptional<z.ZodString>;
+    location: z.ZodOptional<z.ZodString>;
+    website: z.ZodOptional<z.ZodString>;
     address: z.ZodOptional<z.ZodString>;
 }, "strip", z.ZodTypeAny, {
     email: string;
     name: string;
     phone?: string | undefined;
+    contactPerson?: string | undefined;
+    category?: string | undefined;
+    location?: string | undefined;
+    website?: string | undefined;
     address?: string | undefined;
 }, {
     email: string;
     name: string;
     phone?: string | undefined;
+    contactPerson?: string | undefined;
+    category?: string | undefined;
+    location?: string | undefined;
+    website?: string | undefined;
     address?: string | undefined;
 }>;
 export declare const updateVendorSchema: z.ZodEffects<z.ZodObject<{
     name: z.ZodOptional<z.ZodString>;
     email: z.ZodOptional<z.ZodString>;
+    phone: z.ZodOptional<z.ZodString>;
+    contactPerson: z.ZodOptional<z.ZodString>;
+    category: z.ZodOptional<z.ZodString>;
+    location: z.ZodOptional<z.ZodString>;
+    website: z.ZodOptional<z.ZodString>;
     isActive: z.ZodOptional<z.ZodBoolean>;
 }, "strip", z.ZodTypeAny, {
     email?: string | undefined;
+    phone?: string | undefined;
     name?: string | undefined;
+    contactPerson?: string | undefined;
+    category?: string | undefined;
+    location?: string | undefined;
+    website?: string | undefined;
     isActive?: boolean | undefined;
 }, {
     email?: string | undefined;
+    phone?: string | undefined;
     name?: string | undefined;
+    contactPerson?: string | undefined;
+    category?: string | undefined;
+    location?: string | undefined;
+    website?: string | undefined;
     isActive?: boolean | undefined;
 }>, {
     email?: string | undefined;
+    phone?: string | undefined;
     name?: string | undefined;
+    contactPerson?: string | undefined;
+    category?: string | undefined;
+    location?: string | undefined;
+    website?: string | undefined;
     isActive?: boolean | undefined;
 }, {
     email?: string | undefined;
+    phone?: string | undefined;
     name?: string | undefined;
+    contactPerson?: string | undefined;
+    category?: string | undefined;
+    location?: string | undefined;
+    website?: string | undefined;
     isActive?: boolean | undefined;
 }>;
 export declare const onboardingInvitationSchema: z.ZodObject<{
@@ -289,14 +425,32 @@ export declare const onboardingInvitationSchema: z.ZodObject<{
     contactEmail: z.ZodString;
     contactPerson: z.ZodOptional<z.ZodString>;
     notes: z.ZodOptional<z.ZodString>;
+    items: z.ZodOptional<z.ZodArray<z.ZodObject<{
+        itemCode: z.ZodString;
+        itemName: z.ZodString;
+    }, "strip", z.ZodTypeAny, {
+        itemName: string;
+        itemCode: string;
+    }, {
+        itemName: string;
+        itemCode: string;
+    }>, "many">>;
 }, "strip", z.ZodTypeAny, {
     companyName: string;
     contactEmail: string;
+    items?: {
+        itemName: string;
+        itemCode: string;
+    }[] | undefined;
     notes?: string | undefined;
     contactPerson?: string | undefined;
 }, {
     companyName: string;
     contactEmail: string;
+    items?: {
+        itemName: string;
+        itemCode: string;
+    }[] | undefined;
     notes?: string | undefined;
     contactPerson?: string | undefined;
 }>;
@@ -363,6 +517,37 @@ export declare const vendorChangePasswordSchema: z.ZodEffects<z.ZodObject<{
     currentPassword: string;
     newPassword: string;
 }>;
+export declare const userChangePasswordSchema: z.ZodEffects<z.ZodObject<{
+    currentPassword: z.ZodString;
+    newPassword: z.ZodString;
+    confirmPassword: z.ZodString;
+}, "strip", z.ZodTypeAny, {
+    confirmPassword: string;
+    currentPassword: string;
+    newPassword: string;
+}, {
+    confirmPassword: string;
+    currentPassword: string;
+    newPassword: string;
+}>, {
+    confirmPassword: string;
+    currentPassword: string;
+    newPassword: string;
+}, {
+    confirmPassword: string;
+    currentPassword: string;
+    newPassword: string;
+}>;
+export declare const updateMyProfileSchema: z.ZodObject<{
+    phone: z.ZodOptional<z.ZodString>;
+    department: z.ZodOptional<z.ZodString>;
+}, "strip", z.ZodTypeAny, {
+    department?: string | undefined;
+    phone?: string | undefined;
+}, {
+    department?: string | undefined;
+    phone?: string | undefined;
+}>;
 export declare const bulkVendorRowSchema: z.ZodObject<{
     name: z.ZodString;
     email: z.ZodString;
@@ -398,9 +583,9 @@ export declare const orderFeedbackSchema: z.ZodObject<{
 export declare const updateQuotationStatusSchema: z.ZodObject<{
     status: z.ZodEnum<["SUBMITTED", "UNDER_REVIEW", "SHORTLISTED", "ACCEPTED", "REJECTED"]>;
 }, "strip", z.ZodTypeAny, {
-    status: "SUBMITTED" | "UNDER_REVIEW" | "SHORTLISTED" | "ACCEPTED" | "REJECTED";
+    status: "REJECTED" | "SUBMITTED" | "UNDER_REVIEW" | "SHORTLISTED" | "ACCEPTED";
 }, {
-    status: "SUBMITTED" | "UNDER_REVIEW" | "SHORTLISTED" | "ACCEPTED" | "REJECTED";
+    status: "REJECTED" | "SUBMITTED" | "UNDER_REVIEW" | "SHORTLISTED" | "ACCEPTED";
 }>;
 export declare const createApprovalLevelSchema: z.ZodObject<{
     module: z.ZodString;
@@ -425,11 +610,12 @@ export declare const updateApprovalLevelSchema: z.ZodObject<{
     requiredRole?: string | undefined;
     timeLimitHours?: number | undefined;
 }>;
-export declare function validate<T>(schema: z.ZodSchema<T>, data: unknown): {
+export type ValidationResult<T> = {
+    ok: true;
     data: T;
-    errors: null;
 } | {
-    data: null;
+    ok: false;
     errors: string;
 };
+export declare function validate<T>(schema: z.ZodSchema<T>, data: unknown): ValidationResult<T>;
 //# sourceMappingURL=index.d.ts.map

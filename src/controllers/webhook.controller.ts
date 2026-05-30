@@ -67,7 +67,11 @@ async function processWebhookEvent(event: string, payload: Record<string, unknow
 
     // ── Acumatica Events ─────────────────────────────────────────────────────
     case 'acumatica.invoice.created': {
-      const ref = String(payload.ReferenceNbr?.value || payload.referenceNbr);
+      const ref = String(
+        (payload as { ReferenceNbr?: { value?: string }; referenceNbr?: string }).ReferenceNbr?.value
+          || (payload as { referenceNbr?: string }).referenceNbr
+          || ''
+      );
       logger.info(`Acumatica invoice received: ${ref}`);
       sseService.broadcast(SSE_EVENTS.NOTIFICATION, {
         title: 'New Invoice',

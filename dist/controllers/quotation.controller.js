@@ -11,6 +11,7 @@ const audit_middleware_1 = require("../middleware/audit.middleware");
 const sse_service_1 = require("../services/sse.service");
 const approval_workflow_service_1 = require("../services/approval-workflow.service");
 const notification_service_1 = require("../services/notification.service");
+const QUOTATION_APPROVAL_MODULES = ['Quotations', 'Quotation', 'QUOTATION', 'Quotation Approval'];
 // ─── List All Quotations ────────────────────────────────────────────────────
 async function listQuotations(req, res) {
     const { page, limit, skip } = (0, response_1.parsePagination)(req.query);
@@ -71,12 +72,13 @@ async function getQuotation(req, res) {
 // ─── Update Quotation Status ────────────────────────────────────────────────
 async function updateQuotationStatus(req, res) {
     const quotationId = parseInt(req.params.id);
-    const { data, errors } = (0, validators_1.validate)(validators_1.updateQuotationStatusSchema, req.body);
-    if (errors) {
-        (0, response_1.sendError)(res, errors, 'VALIDATION_ERROR');
+    const parsed = (0, validators_1.validate)(validators_1.updateQuotationStatusSchema, req.body);
+    if (!parsed.ok) {
+        (0, response_1.sendError)(res, parsed.errors, 'VALIDATION_ERROR');
         return;
     }
-    const validData = data;
+    const data = parsed.data;
+    const validData = parsed.data;
     const quotation = await prisma_1.prisma.quotation.findUnique({
         where: { id: quotationId },
         include: { rfq: true, vendor: true },
@@ -115,7 +117,7 @@ async function sendQuotationToApproval(req, res) {
     }
     // Check if already in approval
     const existingApproval = await prisma_1.prisma.requestApproval.findFirst({
-        where: { module: 'Quotations', referenceId: quotationId, status: 'PENDING' },
+        where: { module: { in: QUOTATION_APPROVAL_MODULES }, referenceId: quotationId, status: 'PENDING' },
     });
     if (existingApproval) {
         (0, response_1.sendError)(res, 'Quotation is already in the approval queue', 'DUPLICATE');

@@ -95,11 +95,52 @@ export const updatePOStatusSchema = z.object({
   ]),
 });
 
+// ─── Payments ───────────────────────────────────────────────────────────────
+export const createPaymentSchema = z.object({
+  invoiceId: z.number().int().positive().optional(),
+  vendorId: z.number().int().positive().optional(),
+  vendorName: z.string().min(2).max(200).optional(),
+  invoiceRef: z.string().max(100).optional(),
+  amount: z.number().positive(),
+  currency: z.enum(['INR', 'USD', 'EUR']).optional().default('INR'),
+  method: z.string().min(2).max(30).optional().default('NEFT'),
+  scheduledAt: z.string().optional(),
+  comments: z.string().optional(),
+}).refine((d) => d.invoiceId || d.vendorId || d.vendorName, {
+  message: 'invoiceId, vendorId, or vendorName is required',
+});
+
+export const updatePaymentStatusSchema = z.object({
+  status: z.enum(['PENDING_APPROVAL', 'APPROVED', 'PROCESSING', 'COMPLETED', 'FAILED', 'CANCELLED']),
+  comments: z.string().optional(),
+});
+
+// ─── Sales Orders ───────────────────────────────────────────────────────────
+export const createSalesOrderSchema = z.object({
+  soNumber: z.string().min(2).max(50).optional(),
+  customerName: z.string().min(2).max(200),
+  customerEmail: z.string().email().optional(),
+  amount: z.number().positive(),
+  currency: z.enum(['INR', 'USD', 'EUR']).optional().default('INR'),
+  orderDate: z.string().optional(),
+  expectedShipDate: z.string().optional(),
+  comments: z.string().optional(),
+});
+
+export const updateSalesOrderStatusSchema = z.object({
+  status: z.enum(['PENDING_APPROVAL', 'APPROVED', 'CONFIRMED', 'SHIPPED', 'DELIVERED', 'CANCELLED', 'REJECTED']),
+  comments: z.string().optional(),
+});
+
 // ─── Vendor ─────────────────────────────────────────────────────────────────
 export const createVendorSchema = z.object({
   name: z.string().min(2).max(200),
   email: z.string().email(),
-  phone: z.string().optional(),
+  phone: z.string().max(30).optional(),
+  contactPerson: z.string().max(200).optional(),
+  category: z.string().max(100).optional(),
+  location: z.string().max(200).optional(),
+  website: z.string().max(200).optional(),
   address: z.string().optional(),
 });
 
@@ -107,9 +148,14 @@ export const updateVendorSchema = z
   .object({
     name: z.string().min(2).max(200).optional(),
     email: z.string().email().optional(),
+    phone: z.string().max(30).optional(),
+    contactPerson: z.string().max(200).optional(),
+    category: z.string().max(100).optional(),
+    location: z.string().max(200).optional(),
+    website: z.string().max(200).optional(),
     isActive: z.boolean().optional(),
   })
-  .refine((data) => data.name !== undefined || data.email !== undefined || data.isActive !== undefined, {
+  .refine((data) => Object.values(data).some((value) => value !== undefined), {
     message: 'At least one field is required',
   });
 
@@ -118,6 +164,10 @@ export const onboardingInvitationSchema = z.object({
   contactEmail: z.string().email(),
   contactPerson: z.string().max(200).optional(),
   notes: z.string().max(1000).optional(),
+  items: z.array(z.object({
+    itemCode: z.string().min(1).max(50),
+    itemName: z.string().min(1).max(200),
+  })).optional(),
 });
 
 export const approveVendorSchema = z.object({
@@ -163,6 +213,13 @@ export const vendorChangePasswordSchema = z
     path: ['confirmPassword'],
   });
 
+export const userChangePasswordSchema = vendorChangePasswordSchema;
+
+export const updateMyProfileSchema = z.object({
+  phone: z.string().max(30).optional(),
+  department: z.string().max(100).optional(),
+});
+
 // ─── Bulk Import ─────────────────────────────────────────────────────────────
 export const bulkVendorRowSchema = z.object({
   name: z.string().min(1),
@@ -197,11 +254,15 @@ export const updateApprovalLevelSchema = z.object({
 });
 
 // ─── Helper ──────────────────────────────────────────────────────────────────
-export function validate<T>(schema: z.ZodSchema<T>, data: unknown): { data: T; errors: null } | { data: null; errors: string } {
+export type ValidationResult<T> =
+  | { ok: true; data: T }
+  | { ok: false; errors: string };
+
+export function validate<T>(schema: z.ZodSchema<T>, data: unknown): ValidationResult<T> {
   const result = schema.safeParse(data);
   if (!result.success) {
     const msg = result.error.errors.map((e) => `${e.path.join('.')}: ${e.message}`).join('; ');
-    return { data: null, errors: msg };
+    return { ok: false, errors: msg };
   }
-  return { data: result.data, errors: null };
+  return { ok: true, data: result.data };
 }

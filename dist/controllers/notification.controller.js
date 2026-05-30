@@ -3,6 +3,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.listNotifications = listNotifications;
 exports.markRead = markRead;
 exports.markAllRead = markAllRead;
+exports.deleteAllNotifications = deleteAllNotifications;
 exports.getUnreadCount = getUnreadCount;
 const prisma_1 = require("../utils/prisma");
 const response_1 = require("../utils/response");
@@ -47,6 +48,14 @@ async function markAllRead(req, res) {
         data: { isRead: true },
     });
     (0, response_1.sendSuccess)(res, null, 'All notifications marked as read');
+}
+// ─── Delete All User Notifications ─────────────────────────────────────────
+async function deleteAllNotifications(req, res) {
+    const userId = req.user.id;
+    await prisma_1.prisma.notification.deleteMany({
+        where: { userId },
+    });
+    (0, response_1.sendSuccess)(res, null, 'All notifications deleted');
 }
 // ─── Get Unread Count ───────────────────────────────────────────────────────
 async function getUnreadCount(req, res) {

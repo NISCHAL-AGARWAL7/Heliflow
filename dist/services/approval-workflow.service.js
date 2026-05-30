@@ -42,6 +42,53 @@ const logger_1 = require("../utils/logger");
 const notification_service_1 = require("./notification.service");
 const audit_middleware_1 = require("../middleware/audit.middleware");
 const sse_service_1 = require("./sse.service");
+const MODULE_ALIASES = {
+    Quotations: ['Quotations', 'Quotation', 'QUOTATION', 'Quotation Approval'],
+    Quotation: ['Quotations', 'Quotation', 'QUOTATION', 'Quotation Approval'],
+    QUOTATION: ['Quotations', 'Quotation', 'QUOTATION', 'Quotation Approval'],
+    'Quotation Approval': ['Quotations', 'Quotation', 'QUOTATION', 'Quotation Approval'],
+    PurchaseOrders: ['PurchaseOrders', 'PurchaseOrder', 'Purchase Orders', 'PO Approval'],
+    PurchaseOrder: ['PurchaseOrders', 'PurchaseOrder', 'Purchase Orders', 'PO Approval'],
+    'Purchase Orders': ['PurchaseOrders', 'PurchaseOrder', 'Purchase Orders', 'PO Approval'],
+    'PO Approval': ['PurchaseOrders', 'PurchaseOrder', 'Purchase Orders', 'PO Approval'],
+    AccountsPayable: ['AccountsPayable', 'Accounts Payable'],
+    'Accounts Payable': ['AccountsPayable', 'Accounts Payable'],
+    Payments: ['Payments', 'Payment'],
+    Payment: ['Payments', 'Payment'],
+    SalesOrders: ['SalesOrders', 'SalesOrder', 'Sales Orders'],
+    SalesOrder: ['SalesOrders', 'SalesOrder', 'Sales Orders'],
+    'Sales Orders': ['SalesOrders', 'SalesOrder', 'Sales Orders'],
+};
+function moduleAliases(module) {
+    return MODULE_ALIASES[module] || [module];
+}
+function isModule(module, canonical) {
+    return moduleAliases(canonical).includes(module);
+}
+function filterLevelsByValue(levels, documentValue) {
+    if (documentValue === undefined)
+        return levels;
+    const valueLevels = levels.filter((l) => {
+        const min = l.minValue !== null ? Number(l.minValue) : null;
+        const max = l.maxValue !== null ? Number(l.maxValue) : null;
+        if (min === null && max === null)
+            return true;
+        const aboveMin = min === null || documentValue >= min;
+        const belowMax = max === null || documentValue <= max;
+        return aboveMin && belowMax;
+    });
+    return valueLevels.length > 0 ? valueLevels : levels;
+}
+async function getDocumentValue(module, referenceId) {
+    if (isModule(module, 'Quotations')) {
+        const quotation = await prisma_1.prisma.quotation.findUnique({
+            where: { id: referenceId },
+            select: { totalPrice: true },
+        });
+        return quotation ? Number(quotation.totalPrice) : undefined;
+    }
+    return undefined;
+}
 // ─── Initiate Approval Chain ────────────────────────────────────────────────
 /**
  * Start the approval workflow for a given module + reference.
@@ -55,31 +102,17 @@ const sse_service_1 = require("./sse.service");
 async function initiateApproval(module, referenceId, createdById, documentValue) {
     // Find all approval levels for this module
     let allLevels = await prisma_1.prisma.approvalLevel.findMany({
-        where: { module },
+        where: { module: { in: moduleAliases(module) } },
         orderBy: { levelNumber: 'asc' },
     });
     if (allLevels.length === 0) {
         logger_1.logger.info(`No approval levels configured for module '${module}'. Skipping approval workflow.`);
         return;
     }
-    // Value-based filtering: if documentValue is provided and levels have value thresholds
-    let levels = allLevels;
-    if (documentValue !== undefined) {
-        const valueLevels = allLevels.filter((l) => {
-            const min = l.minValue !== null ? Number(l.minValue) : null;
-            const max = l.maxValue !== null ? Number(l.maxValue) : null;
-            // If no value thresholds on this level, include it (universal level)
-            if (min === null && max === null)
-                return true;
-            // Check value range
-            const aboveMin = min === null || documentValue >= min;
-            const belowMax = max === null || documentValue <= max;
-            return aboveMin && belowMax;
-        });
-        if (valueLevels.length > 0) {
-            levels = valueLevels;
-            logger_1.logger.info(`Value-based routing: document value ₹${documentValue} matched ${levels.length} approval level(s) for '${module}'`);
-        }
+    const routedValue = documentValue ?? await getDocumentValue(module, referenceId);
+    const levels = filterLevelsByValue(allLevels, routedValue);
+    if (routedValue !== undefined && levels.length !== allLevels.length) {
+        logger_1.logger.info(`Value-based routing: document value ₹${routedValue} matched ${levels.length} approval level(s) for '${module}'`);
     }
     const firstLevel = levels[0];
     const deadline = new Date(Date.now() + firstLevel.timeLimitHours * 60 * 60 * 1000);
@@ -94,8 +127,8 @@ async function initiateApproval(module, referenceId, createdById, documentValue)
         },
     });
     // Notify all users with the required role
-    await (0, notification_service_1.notifyRole)(firstLevel.requiredRole, `New ${module} Approval Required`, `A ${module} item (#${referenceId}) requires your approval. Level ${firstLevel.levelNumber}/${levels.length}. ${documentValue ? `Value: ₹${documentValue.toLocaleString()}.` : ''} Deadline: ${deadline.toLocaleString()}.`);
-    logger_1.logger.info(`Approval initiated: module=${module}, ref=${referenceId}, level=1/${levels.length}, value=${documentValue || 'N/A'}, deadline=${deadline.toISOString()}`);
+    await (0, notification_service_1.notifyRole)(firstLevel.requiredRole, `New ${module} Approval Required`, `A ${module} item (#${referenceId}) requires your approval. Level ${firstLevel.levelNumber}/${levels.length}. ${routedValue ? `Value: ₹${routedValue.toLocaleString()}.` : ''} Deadline: ${deadline.toLocaleString()}.`);
+    logger_1.logger.info(`Approval initiated: module=${module}, ref=${referenceId}, level=1/${levels.length}, value=${routedValue || 'N/A'}, deadline=${deadline.toISOString()}`);
 }
 // ─── Process Approval Action ────────────────────────────────────────────────
 /**
@@ -129,11 +162,17 @@ async function processApprovalAction(approvalId, action, approverId, comments) {
     if (action === 'APPROVED') {
         // Check for next level
         const allLevels = await prisma_1.prisma.approvalLevel.findMany({
-            where: { module },
+            where: { module: { in: moduleAliases(module) } },
             orderBy: { levelNumber: 'asc' },
         });
-        const currentLevelIdx = allLevels.findIndex((l) => l.id === approval.levelId);
-        const nextLevel = allLevels[currentLevelIdx + 1];
+        const documentValue = await getDocumentValue(module, referenceId);
+        let levels = filterLevelsByValue(allLevels, documentValue);
+        let currentLevelIdx = levels.findIndex((l) => l.id === approval.levelId);
+        if (currentLevelIdx === -1) {
+            levels = allLevels;
+            currentLevelIdx = allLevels.findIndex((l) => l.id === approval.levelId);
+        }
+        const nextLevel = currentLevelIdx === -1 ? undefined : levels[currentLevelIdx + 1];
         if (nextLevel) {
             // Create next level approval
             const deadline = new Date(Date.now() + nextLevel.timeLimitHours * 60 * 60 * 1000);
@@ -144,10 +183,16 @@ async function processApprovalAction(approvalId, action, approverId, comments) {
                     levelId: nextLevel.id,
                     status: 'PENDING',
                     createdById: approval.createdById,
+                    comments: comments?.trim()
+                        ? `Level ${approval.level.levelNumber} comment: ${comments.trim()}`
+                        : null,
                     deadline,
                 },
             });
-            await (0, notification_service_1.notifyRole)(nextLevel.requiredRole, `${module} Approval — Level ${nextLevel.levelNumber}`, `${module} item (#${referenceId}) has passed Level ${approval.level.levelNumber} and now requires Level ${nextLevel.levelNumber} approval. Deadline: ${deadline.toLocaleString()}.`);
+            const commentText = comments?.trim()
+                ? ` Previous approver comment: "${comments.trim()}".`
+                : '';
+            await (0, notification_service_1.notifyRole)(nextLevel.requiredRole, `${module} Approval — Level ${nextLevel.levelNumber}`, `${module} item (#${referenceId}) has passed Level ${approval.level.levelNumber} and now requires Level ${nextLevel.levelNumber} approval.${commentText} Deadline: ${deadline.toLocaleString()}.`);
             await (0, audit_middleware_1.createAuditEntry)(approverId, `APPROVAL_LEVEL_COMPLETE: ${module}#${referenceId} L${approval.level.levelNumber} → L${nextLevel.levelNumber}`, 'APPROVAL');
             return { success: true, message: `Level ${approval.level.levelNumber} approved. Forwarded to Level ${nextLevel.levelNumber}.`, nextLevel: true };
         }
@@ -174,7 +219,7 @@ async function processApprovalAction(approvalId, action, approverId, comments) {
 }
 // ─── Handle Chain Complete ──────────────────────────────────────────────────
 async function handleApprovalChainComplete(module, referenceId, approverId) {
-    if (module === 'Quotations' || module === 'Quotation') {
+    if (isModule(module, 'Quotations')) {
         // Update quotation status to APPROVED
         await prisma_1.prisma.quotation.update({
             where: { id: referenceId },
@@ -192,7 +237,7 @@ async function handleApprovalChainComplete(module, referenceId, approverId) {
         }
     }
     // ── PurchaseOrders Module ─────────────────────────────────────────────────
-    if (module === 'PurchaseOrders' || module === 'PurchaseOrder') {
+    if (isModule(module, 'PurchaseOrders')) {
         // Update PO status to APPROVED
         await prisma_1.prisma.purchaseOrder.update({
             where: { id: referenceId },
@@ -213,7 +258,7 @@ async function handleApprovalChainComplete(module, referenceId, approverId) {
         logger_1.logger.info(`PO #${referenceId} approval chain complete — status set to APPROVED`);
     }
     // ── AccountsPayable Module ────────────────────────────────────────────────
-    if (module === 'AccountsPayable' || module === 'Accounts Payable') {
+    if (isModule(module, 'AccountsPayable')) {
         // Update invoice status to APPROVED
         await prisma_1.prisma.invoice.update({
             where: { id: referenceId },
@@ -264,6 +309,46 @@ async function handleApprovalChainComplete(module, referenceId, approverId) {
         }
         logger_1.logger.info(`Invoice #${referenceId} approval chain complete — status set to APPROVED`);
     }
+    // ── Payments Module ──────────────────────────────────────────────────────
+    if (isModule(module, 'Payments')) {
+        await prisma_1.prisma.$executeRaw `
+      UPDATE "payments"
+      SET "status" = 'APPROVED', "updated_at" = ${new Date()}
+      WHERE "id" = ${referenceId}
+    `.catch(() => {
+            logger_1.logger.warn(`Could not update payment ${referenceId} status`);
+        });
+        const payments = await prisma_1.prisma.$queryRaw `
+      SELECT "payment_number" AS "paymentNumber", "vendor_name" AS "vendorName", "amount"
+      FROM "payments"
+      WHERE "id" = ${referenceId}
+    `;
+        const payment = payments[0];
+        if (payment) {
+            await (0, notification_service_1.notifyRole)('finance_approver', 'Payment Approved — Ready for Processing', `Payment #${payment.paymentNumber} for ${payment.vendorName} has been approved. Amount: ${payment.amount}.`);
+        }
+        logger_1.logger.info(`Payment #${referenceId} approval chain complete — status set to APPROVED`);
+    }
+    // ── SalesOrders Module ───────────────────────────────────────────────────
+    if (isModule(module, 'SalesOrders')) {
+        await prisma_1.prisma.$executeRaw `
+      UPDATE "sales_orders"
+      SET "status" = 'APPROVED', "updated_at" = ${new Date()}
+      WHERE "id" = ${referenceId}
+    `.catch(() => {
+            logger_1.logger.warn(`Could not update sales order ${referenceId} status`);
+        });
+        const salesOrders = await prisma_1.prisma.$queryRaw `
+      SELECT "so_number" AS "soNumber", "customer_name" AS "customerName", "amount"
+      FROM "sales_orders"
+      WHERE "id" = ${referenceId}
+    `;
+        const salesOrder = salesOrders[0];
+        if (salesOrder) {
+            await (0, notification_service_1.notifyRole)('sales_manager', 'Sales Order Approved', `Sales Order #${salesOrder.soNumber} for ${salesOrder.customerName} has been approved. Amount: ${salesOrder.amount}.`);
+        }
+        logger_1.logger.info(`Sales order #${referenceId} approval chain complete — status set to APPROVED`);
+    }
     // Notify purchase clerks that the chain is complete
     await (0, notification_service_1.notifyRole)('purchase_clerk', `${module} Approval Complete`, `${module} #${referenceId} has passed all approval levels and is ready for the next step.`);
     // Broadcast SSE
@@ -275,7 +360,7 @@ async function handleApprovalChainComplete(module, referenceId, approverId) {
 }
 // ─── Handle Rejection ───────────────────────────────────────────────────────
 async function handleApprovalRejected(module, referenceId, _rejectedBy, comments) {
-    if (module === 'Quotations' || module === 'Quotation') {
+    if (isModule(module, 'Quotations')) {
         await prisma_1.prisma.quotation.update({
             where: { id: referenceId },
             data: { status: 'REJECTED' },
@@ -291,7 +376,7 @@ async function handleApprovalRejected(module, referenceId, _rejectedBy, comments
         }
     }
     // ── PurchaseOrders Rejection ───────────────────────────────────────────────
-    if (module === 'PurchaseOrders' || module === 'PurchaseOrder') {
+    if (isModule(module, 'PurchaseOrders')) {
         await prisma_1.prisma.purchaseOrder.update({
             where: { id: referenceId },
             data: { status: 'CANCELLED' },
@@ -308,7 +393,7 @@ async function handleApprovalRejected(module, referenceId, _rejectedBy, comments
         logger_1.logger.info(`PO #${referenceId} rejected — status set to CANCELLED`);
     }
     // ── AccountsPayable Rejection ─────────────────────────────────────────────
-    if (module === 'AccountsPayable' || module === 'Accounts Payable') {
+    if (isModule(module, 'AccountsPayable')) {
         await prisma_1.prisma.invoice.update({
             where: { id: referenceId },
             data: { status: 'REJECTED' },
@@ -324,6 +409,46 @@ async function handleApprovalRejected(module, referenceId, _rejectedBy, comments
             await (0, notification_service_1.notifyVendor)(invoice.vendorId, 'INVOICE_REJECTED', 'Invoice Rejected', `Your invoice #${invoice.invoiceNumber} has been rejected. ${comments || ''}`, { invoiceId: invoice.id, invoiceNumber: invoice.invoiceNumber });
         }
         logger_1.logger.info(`Invoice #${referenceId} rejected — status set to REJECTED`);
+    }
+    // ── Payments Rejection ───────────────────────────────────────────────────
+    if (isModule(module, 'Payments')) {
+        await prisma_1.prisma.$executeRaw `
+      UPDATE "payments"
+      SET "status" = 'CANCELLED', "updated_at" = ${new Date()}
+      WHERE "id" = ${referenceId}
+    `.catch(() => {
+            logger_1.logger.warn(`Could not update payment ${referenceId} status on rejection`);
+        });
+        const payments = await prisma_1.prisma.$queryRaw `
+      SELECT "payment_number" AS "paymentNumber", "vendor_name" AS "vendorName"
+      FROM "payments"
+      WHERE "id" = ${referenceId}
+    `;
+        const payment = payments[0];
+        if (payment) {
+            await (0, notification_service_1.notifyRole)('finance_approver', 'Payment Rejected', `Payment #${payment.paymentNumber} for ${payment.vendorName} has been rejected. Reason: ${comments || 'No reason provided.'}`);
+        }
+        logger_1.logger.info(`Payment #${referenceId} rejected — status set to CANCELLED`);
+    }
+    // ── SalesOrders Rejection ────────────────────────────────────────────────
+    if (isModule(module, 'SalesOrders')) {
+        await prisma_1.prisma.$executeRaw `
+      UPDATE "sales_orders"
+      SET "status" = 'REJECTED', "updated_at" = ${new Date()}
+      WHERE "id" = ${referenceId}
+    `.catch(() => {
+            logger_1.logger.warn(`Could not update sales order ${referenceId} status on rejection`);
+        });
+        const salesOrders = await prisma_1.prisma.$queryRaw `
+      SELECT "so_number" AS "soNumber", "customer_name" AS "customerName"
+      FROM "sales_orders"
+      WHERE "id" = ${referenceId}
+    `;
+        const salesOrder = salesOrders[0];
+        if (salesOrder) {
+            await (0, notification_service_1.notifyRole)('sales_manager', 'Sales Order Rejected', `Sales Order #${salesOrder.soNumber} for ${salesOrder.customerName} has been rejected. Reason: ${comments || 'No reason provided.'}`);
+        }
+        logger_1.logger.info(`Sales order #${referenceId} rejected — status set to REJECTED`);
     }
     // Notify the original creator
     const firstApproval = await prisma_1.prisma.requestApproval.findFirst({
@@ -355,11 +480,17 @@ async function checkExpiredApprovals() {
         const { module, referenceId } = approval;
         // Find next level
         const allLevels = await prisma_1.prisma.approvalLevel.findMany({
-            where: { module },
+            where: { module: { in: moduleAliases(module) } },
             orderBy: { levelNumber: 'asc' },
         });
-        const currentIdx = allLevels.findIndex((l) => l.id === approval.levelId);
-        const nextLevel = allLevels[currentIdx + 1];
+        const documentValue = await getDocumentValue(module, referenceId);
+        let levels = filterLevelsByValue(allLevels, documentValue);
+        let currentIdx = levels.findIndex((l) => l.id === approval.levelId);
+        if (currentIdx === -1) {
+            levels = allLevels;
+            currentIdx = allLevels.findIndex((l) => l.id === approval.levelId);
+        }
+        const nextLevel = currentIdx === -1 ? undefined : levels[currentIdx + 1];
         // Mark current as auto-forwarded
         await prisma_1.prisma.requestApproval.update({
             where: { id: approval.id },
@@ -404,18 +535,20 @@ async function checkExpiredApprovals() {
 // ─── Get Approval Chain Status ──────────────────────────────────────────────
 async function getApprovalChainStatus(module, referenceId) {
     const allLevels = await prisma_1.prisma.approvalLevel.findMany({
-        where: { module },
+        where: { module: { in: moduleAliases(module) } },
         orderBy: { levelNumber: 'asc' },
     });
+    const documentValue = await getDocumentValue(module, referenceId);
+    const routedLevels = filterLevelsByValue(allLevels, documentValue);
     const approvals = await prisma_1.prisma.requestApproval.findMany({
-        where: { module, referenceId },
+        where: { module: { in: moduleAliases(module) }, referenceId },
         include: {
             level: true,
             approver: { select: { id: true, fullName: true } },
         },
         orderBy: { createdAt: 'asc' },
     });
-    const levels = allLevels.map((level) => {
+    const levels = routedLevels.map((level) => {
         const approval = approvals.find((a) => a.levelId === level.id);
         return {
             levelNumber: level.levelNumber,
@@ -431,13 +564,13 @@ async function getApprovalChainStatus(module, referenceId) {
         };
     });
     const pendingLevel = levels.find((l) => l.status === 'PENDING');
-    const currentLevel = pendingLevel ? pendingLevel.levelNumber : allLevels.length;
+    const currentLevel = pendingLevel ? pendingLevel.levelNumber : routedLevels.length;
     const isComplete = approvals.length > 0 && approvals.every((a) => a.status === 'APPROVED' || a.status === 'AUTO_FORWARDED');
     const isRejected = approvals.some((a) => a.status === 'REJECTED');
     return {
         levels,
         currentLevel,
-        totalLevels: allLevels.length,
+        totalLevels: routedLevels.length,
         isComplete: isComplete && approvals.some((a) => a.status === 'APPROVED'),
         isRejected,
     };

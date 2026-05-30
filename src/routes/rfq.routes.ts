@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import {
-  createRFQ, listRFQs, getRFQ, updateRFQ, sendRFQ,
+  createRFQ, listRFQs, getRFQ, updateRFQ, deleteRFQ, sendRFQ,
   addVendors, removeVendor, selectQuotation, approveRFQ,
   listQuotations, compareQuotations,
 } from '../controllers/rfq.controller';
@@ -16,6 +16,7 @@ router.post('/', requireRole('purchase_clerk', 'admin'), auditLog('RFQ_CREATE', 
 router.get('/', listRFQs);
 router.get('/:id', getRFQ);
 router.put('/:id', requireRole('purchase_clerk', 'admin'), updateRFQ);
+router.delete('/:id', requireRole('purchase_clerk', 'admin'), deleteRFQ);
 router.post('/:id/send', requireRole('purchase_clerk', 'admin'), sendRFQ);
 router.post('/:id/vendors', requireRole('purchase_clerk', 'admin'), addVendors);
 router.delete('/:id/vendors/:vendorId', requireRole('purchase_clerk', 'admin'), removeVendor);

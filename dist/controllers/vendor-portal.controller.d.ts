@@ -9,4 +9,8 @@ export declare function vendorGetERPData(req: AuthRequest, res: Response): Promi
 export declare function vendorGetNotifications(req: AuthRequest, res: Response): Promise<void>;
 export declare function vendorMarkNotificationRead(req: AuthRequest, res: Response): Promise<void>;
 export declare function vendorMarkAllNotificationsRead(req: AuthRequest, res: Response): Promise<void>;
+export declare function vendorDeleteAllNotifications(req: AuthRequest, res: Response): Promise<void>;
+export declare function vendorGetProfile(req: AuthRequest, res: Response): Promise<void>;
+export declare function vendorUpdateBanking(req: AuthRequest, res: Response): Promise<void>;
+export declare function vendorUploadDocument(req: AuthRequest, res: Response): Promise<void>;
 //# sourceMappingURL=vendor-portal.controller.d.ts.map

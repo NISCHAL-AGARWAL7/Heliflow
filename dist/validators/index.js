@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.updateApprovalLevelSchema = exports.createApprovalLevelSchema = exports.updateQuotationStatusSchema = exports.orderFeedbackSchema = exports.bulkVendorRowSchema = exports.vendorChangePasswordSchema = exports.vendorPasswordSetupSchema = exports.vendorCredentialsSchema = exports.rejectVendorSchema = exports.approveVendorSchema = exports.onboardingInvitationSchema = exports.updateVendorSchema = exports.createVendorSchema = exports.updatePOStatusSchema = exports.createPOSchema = exports.selectQuotationSchema = exports.submitQuotationSchema = exports.rfqFilterSchema = exports.addVendorsSchema = exports.updateRFQSchema = exports.createRFQSchema = exports.registerSchema = exports.loginSchema = void 0;
+exports.updateApprovalLevelSchema = exports.createApprovalLevelSchema = exports.updateQuotationStatusSchema = exports.orderFeedbackSchema = exports.bulkVendorRowSchema = exports.updateMyProfileSchema = exports.userChangePasswordSchema = exports.vendorChangePasswordSchema = exports.vendorPasswordSetupSchema = exports.vendorCredentialsSchema = exports.rejectVendorSchema = exports.approveVendorSchema = exports.onboardingInvitationSchema = exports.updateVendorSchema = exports.createVendorSchema = exports.updateSalesOrderStatusSchema = exports.createSalesOrderSchema = exports.updatePaymentStatusSchema = exports.createPaymentSchema = exports.updatePOStatusSchema = exports.createPOSchema = exports.selectQuotationSchema = exports.submitQuotationSchema = exports.rfqFilterSchema = exports.addVendorsSchema = exports.updateRFQSchema = exports.createRFQSchema = exports.registerSchema = exports.loginSchema = void 0;
 exports.validate = validate;
 const zod_1 = require("zod");
 // ─── Auth ───────────────────────────────────────────────────────────────────
@@ -88,20 +88,62 @@ exports.updatePOStatusSchema = zod_1.z.object({
         'ACKNOWLEDGED', 'GRN_RECEIVED', 'INVOICED', 'CLOSED', 'CANCELLED',
     ]),
 });
+// ─── Payments ───────────────────────────────────────────────────────────────
+exports.createPaymentSchema = zod_1.z.object({
+    invoiceId: zod_1.z.number().int().positive().optional(),
+    vendorId: zod_1.z.number().int().positive().optional(),
+    vendorName: zod_1.z.string().min(2).max(200).optional(),
+    invoiceRef: zod_1.z.string().max(100).optional(),
+    amount: zod_1.z.number().positive(),
+    currency: zod_1.z.enum(['INR', 'USD', 'EUR']).optional().default('INR'),
+    method: zod_1.z.string().min(2).max(30).optional().default('NEFT'),
+    scheduledAt: zod_1.z.string().optional(),
+    comments: zod_1.z.string().optional(),
+}).refine((d) => d.invoiceId || d.vendorId || d.vendorName, {
+    message: 'invoiceId, vendorId, or vendorName is required',
+});
+exports.updatePaymentStatusSchema = zod_1.z.object({
+    status: zod_1.z.enum(['PENDING_APPROVAL', 'APPROVED', 'PROCESSING', 'COMPLETED', 'FAILED', 'CANCELLED']),
+    comments: zod_1.z.string().optional(),
+});
+// ─── Sales Orders ───────────────────────────────────────────────────────────
+exports.createSalesOrderSchema = zod_1.z.object({
+    soNumber: zod_1.z.string().min(2).max(50).optional(),
+    customerName: zod_1.z.string().min(2).max(200),
+    customerEmail: zod_1.z.string().email().optional(),
+    amount: zod_1.z.number().positive(),
+    currency: zod_1.z.enum(['INR', 'USD', 'EUR']).optional().default('INR'),
+    orderDate: zod_1.z.string().optional(),
+    expectedShipDate: zod_1.z.string().optional(),
+    comments: zod_1.z.string().optional(),
+});
+exports.updateSalesOrderStatusSchema = zod_1.z.object({
+    status: zod_1.z.enum(['PENDING_APPROVAL', 'APPROVED', 'CONFIRMED', 'SHIPPED', 'DELIVERED', 'CANCELLED', 'REJECTED']),
+    comments: zod_1.z.string().optional(),
+});
 // ─── Vendor ─────────────────────────────────────────────────────────────────
 exports.createVendorSchema = zod_1.z.object({
     name: zod_1.z.string().min(2).max(200),
     email: zod_1.z.string().email(),
-    phone: zod_1.z.string().optional(),
+    phone: zod_1.z.string().max(30).optional(),
+    contactPerson: zod_1.z.string().max(200).optional(),
+    category: zod_1.z.string().max(100).optional(),
+    location: zod_1.z.string().max(200).optional(),
+    website: zod_1.z.string().max(200).optional(),
     address: zod_1.z.string().optional(),
 });
 exports.updateVendorSchema = zod_1.z
     .object({
     name: zod_1.z.string().min(2).max(200).optional(),
     email: zod_1.z.string().email().optional(),
+    phone: zod_1.z.string().max(30).optional(),
+    contactPerson: zod_1.z.string().max(200).optional(),
+    category: zod_1.z.string().max(100).optional(),
+    location: zod_1.z.string().max(200).optional(),
+    website: zod_1.z.string().max(200).optional(),
     isActive: zod_1.z.boolean().optional(),
 })
-    .refine((data) => data.name !== undefined || data.email !== undefined || data.isActive !== undefined, {
+    .refine((data) => Object.values(data).some((value) => value !== undefined), {
     message: 'At least one field is required',
 });
 exports.onboardingInvitationSchema = zod_1.z.object({
@@ -109,6 +151,10 @@ exports.onboardingInvitationSchema = zod_1.z.object({
     contactEmail: zod_1.z.string().email(),
     contactPerson: zod_1.z.string().max(200).optional(),
     notes: zod_1.z.string().max(1000).optional(),
+    items: zod_1.z.array(zod_1.z.object({
+        itemCode: zod_1.z.string().min(1).max(50),
+        itemName: zod_1.z.string().min(1).max(200),
+    })).optional(),
 });
 exports.approveVendorSchema = zod_1.z.object({
     notes: zod_1.z.string().optional(),
@@ -148,6 +194,11 @@ exports.vendorChangePasswordSchema = zod_1.z
     message: 'Passwords do not match',
     path: ['confirmPassword'],
 });
+exports.userChangePasswordSchema = exports.vendorChangePasswordSchema;
+exports.updateMyProfileSchema = zod_1.z.object({
+    phone: zod_1.z.string().max(30).optional(),
+    department: zod_1.z.string().max(100).optional(),
+});
 // ─── Bulk Import ─────────────────────────────────────────────────────────────
 exports.bulkVendorRowSchema = zod_1.z.object({
     name: zod_1.z.string().min(1),
@@ -176,13 +227,12 @@ exports.updateApprovalLevelSchema = zod_1.z.object({
     requiredRole: zod_1.z.string().min(1).optional(),
     timeLimitHours: zod_1.z.number().int().min(1).max(168).optional(),
 });
-// ─── Helper ──────────────────────────────────────────────────────────────────
 function validate(schema, data) {
     const result = schema.safeParse(data);
     if (!result.success) {
         const msg = result.error.errors.map((e) => `${e.path.join('.')}: ${e.message}`).join('; ');
-        return { data: null, errors: msg };
+        return { ok: false, errors: msg };
     }
-    return { data: result.data, errors: null };
+    return { ok: true, data: result.data };
 }
 //# sourceMappingURL=index.js.map

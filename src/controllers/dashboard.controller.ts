@@ -3,36 +3,45 @@ import { prisma } from '../utils/prisma';
 import { AuthRequest } from '../types';
 import { sendSuccess } from '../utils/response';
 import { sseService } from '../services/sse.service';
+import { isDatabaseConnectionError, databaseUnavailableMessage } from '../utils/db-errors';
 
 // ─── Dashboard Overview ─────────────────────────────────────────────────────
 export async function getDashboardOverview(req: AuthRequest, res: Response): Promise<void> {
-  const [
-    totalRFQs,
-    draftRFQs,
-    sentRFQs,
-    pendingApprovals,
-    activeQuotations,
-    totalPOs,
-    pendingVendors,
-    totalVendors,
-  ] = await Promise.all([
-    prisma.rFQ.count(),
-    prisma.rFQ.count({ where: { status: 'DRAFT' } }),
-    prisma.rFQ.count({ where: { status: 'SENT' } }),
-    prisma.rFQ.count({ where: { status: 'UNDER_EVALUATION' } }),
-    prisma.quotation.count({ where: { status: 'SUBMITTED' } }),
-    prisma.purchaseOrder.count(),
-    prisma.vendor.count({ where: { status: 'PENDING_APPROVAL', hasAcceptedInvitation: true } }),
-    prisma.vendor.count({ where: { isActive: true } }),
-  ]);
+  try {
+    const [
+      rfqStatusGroups,
+      activeQuotations,
+      totalPOs,
+      pendingVendors,
+      totalVendors,
+    ] = await Promise.all([
+      prisma.rFQ.groupBy({ by: ['status'], _count: { _all: true } }),
+      prisma.quotation.count({ where: { status: 'SUBMITTED' } }),
+      prisma.purchaseOrder.count(),
+      prisma.vendor.count({ where: { status: 'PENDING_APPROVAL', hasAcceptedInvitation: true } }),
+      prisma.vendor.count({ where: { isActive: true } }),
+    ]);
 
-  sendSuccess(res, {
-    rfqs: { total: totalRFQs, draft: draftRFQs, sent: sentRFQs, pendingApproval: pendingApprovals },
-    quotations: { active: activeQuotations },
-    purchaseOrders: { total: totalPOs },
-    vendors: { total: totalVendors, pendingApproval: pendingVendors },
-    sseClients: sseService.getConnectedCount(),
-  });
+    const rfqCountByStatus = new Map(rfqStatusGroups.map((g) => [g.status, g._count._all]));
+    const totalRFQs = rfqStatusGroups.reduce((sum, g) => sum + g._count._all, 0);
+    const draftRFQs = rfqCountByStatus.get('DRAFT') ?? 0;
+    const sentRFQs = rfqCountByStatus.get('SENT') ?? 0;
+    const pendingApprovals = rfqCountByStatus.get('UNDER_EVALUATION') ?? 0;
+
+    sendSuccess(res, {
+      rfqs: { total: totalRFQs, draft: draftRFQs, sent: sentRFQs, pendingApproval: pendingApprovals },
+      quotations: { active: activeQuotations },
+      purchaseOrders: { total: totalPOs },
+      vendors: { total: totalVendors, pendingApproval: pendingVendors },
+      sseClients: sseService.getConnectedCount(),
+    });
+  } catch (err) {
+    if (isDatabaseConnectionError(err)) {
+      res.status(503).json({ success: false, error: databaseUnavailableMessage(), code: 'DATABASE_UNAVAILABLE' });
+      return;
+    }
+    throw err;
+  }
 }
 
 // ─── My Tasks ────────────────────────────────────────────────────────────────
@@ -68,22 +77,32 @@ export async function getMyTasks(req: AuthRequest, res: Response): Promise<void>
 
 // ─── RFQ Status Report ───────────────────────────────────────────────────────
 export async function getRFQStatusReport(req: AuthRequest, res: Response): Promise<void> {
-  const statuses = ['DRAFT', 'SENT', 'QUOTATIONS_RECEIVED', 'UNDER_EVALUATION', 'PO_CREATED', 'CLOSED'];
+  try {
+    const statuses = ['DRAFT', 'SENT', 'QUOTATIONS_RECEIVED', 'UNDER_EVALUATION', 'PO_CREATED', 'CLOSED'];
 
-  const counts = await Promise.all(
-    statuses.map(async (status) => ({
+    const [statusGroups, recent] = await Promise.all([
+      prisma.rFQ.groupBy({ by: ['status'], _count: { _all: true } }),
+      prisma.rFQ.findMany({
+        take: 10,
+        orderBy: { createdAt: 'desc' },
+        include: { creator: { select: { fullName: true } }, _count: { select: { quotations: true } } },
+      }),
+    ]);
+
+    const countByStatus = new Map(statusGroups.map((g) => [g.status, g._count._all]));
+    const counts = statuses.map((status) => ({
       status,
-      count: await prisma.rFQ.count({ where: { status } }),
-    }))
-  );
+      count: countByStatus.get(status) ?? 0,
+    }));
 
-  const recent = await prisma.rFQ.findMany({
-    take: 10,
-    orderBy: { createdAt: 'desc' },
-    include: { creator: { select: { fullName: true } }, _count: { select: { quotations: true } } },
-  });
-
-  sendSuccess(res, { distribution: counts, recentRFQs: recent });
+    sendSuccess(res, { distribution: counts, recentRFQs: recent });
+  } catch (err) {
+    if (isDatabaseConnectionError(err)) {
+      res.status(503).json({ success: false, error: databaseUnavailableMessage(), code: 'DATABASE_UNAVAILABLE' });
+      return;
+    }
+    throw err;
+  }
 }
 
 // ─── Spend Overview (Dynamic) ───────────────────────────────────────────────
@@ -96,16 +115,20 @@ export async function getSpendOverview(req: AuthRequest, res: Response): Promise
   // Use a fixed month label set (en-IN)
   const monthLabels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-  // Sum spend from Purchase Orders (exclude draft/pending)
-  const spendPOs = await prisma.purchaseOrder.findMany({
-    where: {
-      createdAt: { gte: start },
-      status: { notIn: ['DRAFT', 'PENDING_APPROVAL'] },
-    },
-    include: { rfq: { select: { department: true } } },
-  });
+  type SpendAggregateRow = { month: Date; department: string | null; total: unknown };
 
-  // Month buckets for trend
+  const spendRows = await prisma.$queryRaw<SpendAggregateRow[]>`
+    SELECT
+      DATE_TRUNC('month', po."createdAt") AS month,
+      r."department" AS department,
+      SUM(po."totalAmount") AS total
+    FROM "PurchaseOrder" po
+    LEFT JOIN "RFQ" r ON r."id" = po."rfqId"
+    WHERE po."createdAt" >= ${start}
+      AND po."status" NOT IN ('DRAFT', 'PENDING_APPROVAL')
+    GROUP BY 1, 2
+  `;
+
   const monthBuckets: Array<{ month: string; value: number }> = [];
   for (let i = 0; i <= monthsBack; i++) {
     const d = new Date(now.getFullYear(), now.getMonth() - (monthsBack - i), 1);
@@ -115,22 +138,18 @@ export async function getSpendOverview(req: AuthRequest, res: Response): Promise
   const monthIndex = (date: Date) => {
     const diffMonths =
       (date.getFullYear() - start.getFullYear()) * 12 + (date.getMonth() - start.getMonth());
-    // start is aligned to 1st of month; diffMonths should be 0..monthsBack
     return diffMonths >= 0 && diffMonths <= monthsBack ? diffMonths : -1;
   };
 
-  // Category buckets (by RFQ.department)
   const categoryMap = new Map<string, number>();
 
-  for (const po of spendPOs) {
-    const poAmount = Number(po.totalAmount);
-    const dept = po.rfq?.department?.trim() || 'General';
-
-    const idx = monthIndex(po.createdAt);
+  for (const row of spendRows) {
+    const poAmount = Number(row.total);
+    const dept = row.department?.trim() || 'General';
+    const idx = monthIndex(new Date(row.month));
     if (idx >= 0) {
       monthBuckets[idx].value += poAmount;
     }
-
     categoryMap.set(dept, (categoryMap.get(dept) || 0) + poAmount);
   }
 

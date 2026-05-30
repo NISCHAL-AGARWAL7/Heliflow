@@ -1,8 +1,9 @@
 import { Request, Response, NextFunction } from 'express';
-import jwt from 'jsonwebtoken';
+import jwt, { type SignOptions } from 'jsonwebtoken';
 import { prisma } from '../utils/prisma';
 import { AuthRequest, AuthUser, AuthVendor } from '../types';
 import { sendError } from '../utils/response';
+import { databaseUnavailableMessage, isDatabaseConnectionError } from '../utils/db-errors';
 
 interface JWTPayload {
   sub: number;
@@ -27,7 +28,7 @@ export async function authenticateUser(
   const token = authHeader.split(' ')[1];
 
   try {
-    const payload = jwt.verify(token, process.env.JWT_SECRET!) as JWTPayload;
+    const payload = jwt.verify(token, process.env.JWT_SECRET!) as unknown as JWTPayload;
 
     if (payload.type !== 'user') {
       sendError(res, 'Invalid token type', 'UNAUTHORIZED', 401);
@@ -61,7 +62,11 @@ export async function authenticateUser(
     };
 
     next();
-  } catch {
+  } catch (err) {
+    if (isDatabaseConnectionError(err)) {
+      sendError(res, databaseUnavailableMessage(), 'DATABASE_UNAVAILABLE', 503);
+      return;
+    }
     sendError(res, 'Invalid or expired token', 'UNAUTHORIZED', 401);
   }
 }
@@ -81,7 +86,7 @@ export async function authenticateVendor(
   const token = authHeader.split(' ')[1];
 
   try {
-    const payload = jwt.verify(token, process.env.VENDOR_JWT_SECRET!) as JWTPayload;
+    const payload = jwt.verify(token, process.env.VENDOR_JWT_SECRET!) as unknown as JWTPayload;
 
     if (payload.type !== 'vendor') {
       sendError(res, 'Invalid token type', 'UNAUTHORIZED', 401);
@@ -96,7 +101,11 @@ export async function authenticateVendor(
 
     req.vendor = { id: vendor.id, email: vendor.email, name: vendor.name };
     next();
-  } catch {
+  } catch (err) {
+    if (isDatabaseConnectionError(err)) {
+      sendError(res, databaseUnavailableMessage(), 'DATABASE_UNAVAILABLE', 503);
+      return;
+    }
     sendError(res, 'Invalid or expired token', 'UNAUTHORIZED', 401);
   }
 }
@@ -144,7 +153,7 @@ export async function authenticateMagicLink(
   }
 
   try {
-    const payload = jwt.verify(token, process.env.VENDOR_JWT_SECRET!) as JWTPayload & { rfqId?: number };
+    const payload = jwt.verify(token, process.env.VENDOR_JWT_SECRET!) as unknown as JWTPayload & { rfqId?: number };
 
     const vendor = await prisma.vendor.findUnique({ where: { id: payload.sub } });
     if (!vendor || !vendor.isActive) {
@@ -154,23 +163,29 @@ export async function authenticateMagicLink(
 
     req.vendor = { id: vendor.id, email: vendor.email, name: vendor.name };
     next();
-  } catch {
+  } catch (err) {
+    if (isDatabaseConnectionError(err)) {
+      sendError(res, databaseUnavailableMessage(), 'DATABASE_UNAVAILABLE', 503);
+      return;
+    }
     sendError(res, 'Invalid or expired magic link', 'LINK_EXPIRED', 401);
   }
 }
 
 export function generateUserToken(userId: number, roles: string[]): string {
+  const expiresIn = (process.env.JWT_EXPIRES_IN || '7d') as SignOptions['expiresIn'];
   return jwt.sign(
     { sub: userId, type: 'user', roles },
     process.env.JWT_SECRET!,
-    { expiresIn: process.env.JWT_EXPIRES_IN || '7d' }
+    { expiresIn }
   );
 }
 
 export function generateVendorToken(vendorId: number, rfqId?: number): string {
+  const expiresIn = (process.env.VENDOR_JWT_EXPIRES_IN || '24h') as SignOptions['expiresIn'];
   return jwt.sign(
     { sub: vendorId, type: 'vendor', rfqId },
     process.env.VENDOR_JWT_SECRET!,
-    { expiresIn: process.env.VENDOR_JWT_EXPIRES_IN || '24h' }
+    { expiresIn }
   );
 }

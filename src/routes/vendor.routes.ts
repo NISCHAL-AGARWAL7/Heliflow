@@ -5,6 +5,7 @@ import {
   vendorMagicLogin,
   acceptInvitation,
   declineInvitation,
+  uploadOnboardingDocuments,
   createVendor,
   updateVendor,
   deleteVendor,
@@ -25,7 +26,9 @@ import {
   vendorGetNotifications,
   vendorMarkNotificationRead,
   vendorMarkAllNotificationsRead,
+  vendorDeleteAllNotifications,
 } from '../controllers/vendor-portal.controller';
+import { vendorGetProfile, vendorUpdateBanking, vendorUploadDocument } from '../controllers/vendor-portal.controller';
 import { authenticateUser, authenticateVendor, requireRole } from '../middleware/auth.middleware';
 import { authLimiter, vendorLimiter, quotationLimiter, bulkImportLimiter } from '../middleware/rate-limit.middleware';
 
@@ -35,6 +38,7 @@ const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 5 *
 // ── Public invitation endpoints ─────────────────────────────────────────────
 router.get('/accept-invitation', acceptInvitation);
 router.get('/decline-invitation', declineInvitation);
+router.post('/onboarding-documents', upload.array('documents', 10), uploadOnboardingDocuments);
 
 // ── Vendor auth ─────────────────────────────────────────────────────────────
 router.post('/auth/login', authLimiter, vendorLogin);
@@ -50,10 +54,14 @@ router.get('/rfqs/:rfqId', vendorLimiter, authenticateVendor, vendorGetRFQ);
 router.post('/rfqs/:rfqId/quotations', quotationLimiter, authenticateVendor, submitQuotation);
 router.put('/rfqs/:rfqId/quotations', vendorLimiter, authenticateVendor, updateQuotation);
 router.get('/erp-data', vendorLimiter, authenticateVendor, vendorGetERPData);
+router.get('/profile', vendorLimiter, authenticateVendor, vendorGetProfile);
+router.put('/profile/banking', vendorLimiter, authenticateVendor, vendorUpdateBanking);
+router.post('/profile/documents', vendorLimiter, authenticateVendor, upload.single('document'), vendorUploadDocument);
 
 // ── Vendor notifications ────────────────────────────────────────────────────
 router.get('/notifications', vendorLimiter, authenticateVendor, vendorGetNotifications);
 router.put('/notifications/read-all', vendorLimiter, authenticateVendor, vendorMarkAllNotificationsRead);
+router.delete('/notifications', vendorLimiter, authenticateVendor, vendorDeleteAllNotifications);
 router.put('/notifications/:notificationId/read', vendorLimiter, authenticateVendor, vendorMarkNotificationRead);
 
 // ── Internal: vendor management (clerk/admin) ────────────────────────────────

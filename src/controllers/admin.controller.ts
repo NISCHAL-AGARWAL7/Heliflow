@@ -5,6 +5,39 @@ import { AuthRequest } from '../types';
 import { sendSuccess, sendError, parsePagination } from '../utils/response';
 import { createAuditEntry } from '../middleware/audit.middleware';
 import { sanitizePermissionPayload, sanitizePermissionsArray } from '../config/module-permissions';
+import {
+  getRoleDisplayName,
+  isMirrorRole,
+  resolveUserDisplayRole,
+  ROLES_HIDDEN_ON_PAGE,
+} from '../config/role-display';
+import {
+  saveUserDocuments,
+  USER_DOCUMENT_FILE_FIELDS,
+  type UserDocumentFileField,
+} from '../services/user-document.service';
+
+const APPROVAL_MODULE_ALIASES: Record<string, string[]> = {
+  Quotations: ['Quotations', 'Quotation', 'QUOTATION', 'Quotation Approval'],
+  Quotation: ['Quotations', 'Quotation', 'QUOTATION', 'Quotation Approval'],
+  QUOTATION: ['Quotations', 'Quotation', 'QUOTATION', 'Quotation Approval'],
+  'Quotation Approval': ['Quotations', 'Quotation', 'QUOTATION', 'Quotation Approval'],
+  PurchaseOrders: ['PurchaseOrders', 'PurchaseOrder', 'Purchase Orders', 'PO Approval'],
+  PurchaseOrder: ['PurchaseOrders', 'PurchaseOrder', 'Purchase Orders', 'PO Approval'],
+  'Purchase Orders': ['PurchaseOrders', 'PurchaseOrder', 'Purchase Orders', 'PO Approval'],
+  'PO Approval': ['PurchaseOrders', 'PurchaseOrder', 'Purchase Orders', 'PO Approval'],
+  AccountsPayable: ['AccountsPayable', 'Accounts Payable'],
+  'Accounts Payable': ['AccountsPayable', 'Accounts Payable'],
+  Payments: ['Payments', 'Payment'],
+  Payment: ['Payments', 'Payment'],
+  SalesOrders: ['SalesOrders', 'SalesOrder', 'Sales Orders'],
+  SalesOrder: ['SalesOrders', 'SalesOrder', 'Sales Orders'],
+  'Sales Orders': ['SalesOrders', 'SalesOrder', 'Sales Orders'],
+};
+
+function approvalModuleAliases(module: string): string[] {
+  return APPROVAL_MODULE_ALIASES[module] || [module];
+}
 
 function formatUserRecord(u: {
   id: number;
@@ -50,11 +83,13 @@ function formatRoleRecord(
       canApprove: boolean;
     }>;
   },
-  userCount = 0
+  userCount = 0,
+  displayRoleName?: string
 ) {
   return {
     id: r.id,
     roleName: r.roleName,
+    displayRoleName: displayRoleName || getRoleDisplayName(r.roleName),
     description: r.description || '',
     isSystem: r.isSystem,
     userCount,
@@ -107,10 +142,39 @@ export async function listUsers(req: AuthRequest, res: Response): Promise<void> 
 
 // ─── Create User ────────────────────────────────────────────────────────────
 export async function createUser(req: AuthRequest, res: Response): Promise<void> {
-  const { fullName, username, email, password, phone, department, companyCode, roleName } = req.body;
+  const body = req.body as Record<string, string>;
+  const fullName = body.fullName?.trim();
+  const username = body.username?.trim();
+  const email = body.email?.trim();
+  const password = body.password;
+  const phone = body.phone?.trim();
+  const department = body.department?.trim();
+  const position = body.position?.trim();
+  const companyCode = body.companyCode?.trim() || 'HFL';
+  const roleName = body.roleName?.trim();
+  const userType = body.userType?.trim();
 
   if (!fullName || !username || !email || !password || !roleName) {
     sendError(res, 'Missing required fields: fullName, username, email, password, roleName', 'VALIDATION_ERROR');
+    return;
+  }
+
+  const uploadedFiles = (req as AuthRequest & {
+    files?: Partial<Record<UserDocumentFileField, Express.Multer.File[]>>;
+  }).files;
+
+  const docFiles: Partial<Record<UserDocumentFileField, Express.Multer.File>> = {};
+  for (const field of Object.keys(USER_DOCUMENT_FILE_FIELDS) as UserDocumentFileField[]) {
+    const file = uploadedFiles?.[field]?.[0];
+    if (!file || file.size === 0) {
+      sendError(res, `Please upload ${USER_DOCUMENT_FILE_FIELDS[field]}`, 'MISSING_DOCUMENT', 400);
+      return;
+    }
+    docFiles[field] = file;
+  }
+
+  if (!process.env.CLOUDINARY_CLOUD_NAME || !process.env.CLOUDINARY_API_KEY || !process.env.CLOUDINARY_API_SECRET) {
+    sendError(res, 'Document storage is not configured. Contact admin.', 'STORAGE_NOT_CONFIGURED', 503);
     return;
   }
 
@@ -128,7 +192,6 @@ export async function createUser(req: AuthRequest, res: Response): Promise<void>
   if (!role) {
     role = await prisma.role.create({ data: { roleName, isSystem: roleName === 'Super Admin' } });
 
-    // Auto-seed all permissions for Super Admin role
     if (roleName === 'Super Admin') {
       const ALL_MODULES = [
         'Dashboard', 'RFQ', 'Quotations', 'Purchase Orders', 'Vendors',
@@ -146,7 +209,6 @@ export async function createUser(req: AuthRequest, res: Response): Promise<void>
       });
     }
   } else if (roleName === 'Super Admin') {
-    // If Super Admin role exists but has no permissions, seed them
     const existingPerms = await prisma.permission.count({ where: { roleId: role.id } });
     if (existingPerms === 0) {
       const ALL_MODULES = [
@@ -166,6 +228,10 @@ export async function createUser(req: AuthRequest, res: Response): Promise<void>
     }
   }
 
+  const resolvedDepartment = position
+    ? [department || (userType === 'rfq' ? 'Procurement' : 'General'), position].filter(Boolean).join(' · ')
+    : department || (userType === 'rfq' ? 'Procurement' : null);
+
   const passwordHash = await bcrypt.hash(password, 12);
   const user = await prisma.user.create({
     data: {
@@ -174,12 +240,30 @@ export async function createUser(req: AuthRequest, res: Response): Promise<void>
       email,
       passwordHash,
       phone: phone || null,
-      department: department || null,
-      companyCode: companyCode || 'HFL',
+      department: resolvedDepartment,
+      companyCode,
       userRoles: { create: { roleId: role.id } },
     },
     include: { userRoles: { include: { role: true } } },
   });
+
+  try {
+    await saveUserDocuments({
+      userId: user.id,
+      uploadedById: req.user!.id,
+      files: docFiles,
+    });
+  } catch (err) {
+    await prisma.userRole.deleteMany({ where: { userId: user.id } });
+    await prisma.user.delete({ where: { id: user.id } });
+    sendError(
+      res,
+      err instanceof Error ? err.message : 'Failed to upload user documents',
+      'UPLOAD_FAILED',
+      502
+    );
+    return;
+  }
 
   await createAuditEntry(req.user!.id, `USER_CREATED: ${username}`, 'ADMIN');
 
@@ -249,10 +333,13 @@ export async function deleteUser(req: AuthRequest, res: Response): Promise<void>
     return;
   }
 
-  // Clean up relations
-  await prisma.session.deleteMany({ where: { userId } });
-  await prisma.userRole.deleteMany({ where: { userId } });
-  await prisma.user.delete({ where: { id: userId } });
+  // Clean up user-owned relations before removing the user row.
+  await prisma.$transaction(async (tx) => {
+    await tx.notification.deleteMany({ where: { userId } });
+    await tx.session.deleteMany({ where: { userId } });
+    await tx.userRole.deleteMany({ where: { userId } });
+    await tx.user.delete({ where: { id: userId } });
+  });
 
   await createAuditEntry(req.user!.id, `USER_DELETED: ${user.username}`, 'ADMIN');
   sendSuccess(res, null, 'User deleted successfully');
@@ -281,14 +368,49 @@ export async function toggleUserStatus(req: AuthRequest, res: Response): Promise
 // ─── List All Roles ─────────────────────────────────────────────────────────
 export async function listRoles(_req: AuthRequest, res: Response): Promise<void> {
   const roles = await prisma.role.findMany({
-    include: {
-      permissions: true,
-      _count: { select: { userRoles: true } },
-    },
+    include: { permissions: true },
     orderBy: { id: 'asc' },
   });
 
-  const formatted = roles.map((r) => formatRoleRecord(r, r._count.userRoles));
+  const activeUsers = await prisma.user.findMany({
+    where: { isActive: true },
+    select: {
+      id: true,
+      userRoles: { select: { role: { select: { roleName: true } } } },
+    },
+  });
+
+  const displayCounts = new Map<string, number>();
+  for (const user of activeUsers) {
+    const roleNames = user.userRoles.map((ur) => ur.role.roleName);
+    const display = resolveUserDisplayRole(roleNames);
+    displayCounts.set(display, (displayCounts.get(display) || 0) + 1);
+  }
+
+  const canonicalByDisplay = new Map<string, (typeof roles)[number]>();
+  for (const role of roles) {
+    if (ROLES_HIDDEN_ON_PAGE.has(role.roleName)) continue;
+
+    const display = getRoleDisplayName(role.roleName);
+    const existing = canonicalByDisplay.get(display);
+    if (!existing) {
+      canonicalByDisplay.set(display, role);
+      continue;
+    }
+
+    const score = (r: (typeof roles)[number]) => {
+      if (r.roleName === display) return 2;
+      if (isMirrorRole(r.roleName)) return 0;
+      return 1;
+    };
+    if (score(role) > score(existing)) {
+      canonicalByDisplay.set(display, role);
+    }
+  }
+
+  const formatted = [...canonicalByDisplay.entries()]
+    .map(([displayName, role]) => formatRoleRecord(role, displayCounts.get(displayName) || 0, displayName))
+    .sort((a, b) => a.displayRoleName.localeCompare(b.displayRoleName));
 
   sendSuccess(res, formatted);
 }
@@ -419,7 +541,7 @@ export async function createApprovalLevel(req: AuthRequest, res: Response): Prom
 
   // Find next level number for this module
   const maxLevel = await prisma.approvalLevel.findFirst({
-    where: { module },
+    where: { module: { in: approvalModuleAliases(module) } },
     orderBy: { levelNumber: 'desc' },
   });
   const nextLevel = (maxLevel?.levelNumber || 0) + 1;
@@ -477,7 +599,7 @@ export async function deleteApprovalLevel(req: AuthRequest, res: Response): Prom
 
   // Re-number remaining levels for this module
   const remaining = await prisma.approvalLevel.findMany({
-    where: { module: level.module },
+    where: { module: { in: approvalModuleAliases(level.module) } },
     orderBy: { levelNumber: 'asc' },
   });
   for (let i = 0; i < remaining.length; i++) {
@@ -500,7 +622,7 @@ export async function reorderApprovalLevel(req: AuthRequest, res: Response): Pro
   if (!level) { sendError(res, 'Level not found', 'NOT_FOUND', 404); return; }
 
   const moduleLevels = await prisma.approvalLevel.findMany({
-    where: { module: level.module },
+    where: { module: { in: approvalModuleAliases(level.module) } },
     orderBy: { levelNumber: 'asc' },
   });
 

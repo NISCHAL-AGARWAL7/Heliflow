@@ -8,6 +8,21 @@ import {
   getApprovalChainStatus,
 } from '../services/approval-workflow.service';
 
+const APPROVAL_MODULE_ALIASES: Record<string, string[]> = {
+  Quotations: ['Quotations', 'Quotation', 'QUOTATION', 'Quotation Approval'],
+  Quotation: ['Quotations', 'Quotation', 'QUOTATION', 'Quotation Approval'],
+  QUOTATION: ['Quotations', 'Quotation', 'QUOTATION', 'Quotation Approval'],
+  'Quotation Approval': ['Quotations', 'Quotation', 'QUOTATION', 'Quotation Approval'],
+  PurchaseOrders: ['PurchaseOrders', 'PurchaseOrder', 'Purchase Orders', 'PO Approval'],
+  PurchaseOrder: ['PurchaseOrders', 'PurchaseOrder', 'Purchase Orders', 'PO Approval'],
+  'Purchase Orders': ['PurchaseOrders', 'PurchaseOrder', 'Purchase Orders', 'PO Approval'],
+  'PO Approval': ['PurchaseOrders', 'PurchaseOrder', 'Purchase Orders', 'PO Approval'],
+};
+
+function approvalModuleAliases(module: string): string[] {
+  return APPROVAL_MODULE_ALIASES[module] || [module];
+}
+
 // ─── List Approval Requests ─────────────────────────────────────────────────
 export async function listApprovals(req: AuthRequest, res: Response): Promise<void> {
   const { page, limit, skip } = parsePagination(req.query as Record<string, unknown>);
@@ -20,7 +35,10 @@ export async function listApprovals(req: AuthRequest, res: Response): Promise<vo
     where.status = status;
   }
   if (module) {
-    where.module = module;
+    where.module = { in: approvalModuleAliases(module) };
+  }
+  if (!req.user!.roles.includes('Super Admin')) {
+    where.level = { requiredRole: { in: req.user!.roles } };
   }
 
   const [approvals, total] = await Promise.all([
@@ -42,16 +60,19 @@ export async function listApprovals(req: AuthRequest, res: Response): Promise<vo
     prisma.requestApproval.count({ where }),
   ]);
 
-  // Enrich each approval with total levels info for the progress bar
-  const enriched = await Promise.all(
-    approvals.map(async (a) => {
-      const totalLevels = await prisma.approvalLevel.count({ where: { module: a.module } });
-      return {
-        ...a,
-        totalLevels,
-      };
-    })
-  );
+  const moduleAliases = [...new Set(approvals.flatMap((a) => approvalModuleAliases(a.module)))];
+  const levels =
+    moduleAliases.length > 0
+      ? await prisma.approvalLevel.findMany({
+          where: { module: { in: moduleAliases } },
+          select: { module: true },
+        })
+      : [];
+
+  const enriched = approvals.map((a) => ({
+    ...a,
+    totalLevels: levels.filter((level) => approvalModuleAliases(a.module).includes(level.module)).length,
+  }));
 
   sendSuccess(res, { approvals: enriched, total, page, limit });
 }
@@ -59,7 +80,7 @@ export async function listApprovals(req: AuthRequest, res: Response): Promise<vo
 // ─── Approve Request ────────────────────────────────────────────────────────
 export async function approveRequest(req: AuthRequest, res: Response): Promise<void> {
   const approvalId = parseInt(req.params.id);
-  const { comments } = req.body;
+  const comments = req.body.comments ?? req.body.comment;
 
   // Verify user has the required role
   const approval = await prisma.requestApproval.findUnique({
@@ -92,7 +113,7 @@ export async function approveRequest(req: AuthRequest, res: Response): Promise<v
 // ─── Reject Request ─────────────────────────────────────────────────────────
 export async function rejectRequest(req: AuthRequest, res: Response): Promise<void> {
   const approvalId = parseInt(req.params.id);
-  const { comments } = req.body;
+  const comments = req.body.comments ?? req.body.comment;
 
   if (!comments?.trim()) {
     sendError(res, 'Comments are required when rejecting', 'VALIDATION_ERROR');
@@ -124,7 +145,7 @@ export async function rejectRequest(req: AuthRequest, res: Response): Promise<vo
 // ─── Return Request ─────────────────────────────────────────────────────────
 export async function returnRequest(req: AuthRequest, res: Response): Promise<void> {
   const approvalId = parseInt(req.params.id);
-  const { comments } = req.body;
+  const comments = req.body.comments ?? req.body.comment;
 
   if (!comments?.trim()) {
     sendError(res, 'Comments are required when returning', 'VALIDATION_ERROR');

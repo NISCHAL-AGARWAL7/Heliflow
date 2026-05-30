@@ -1,11 +1,15 @@
-import 'dotenv/config';
+import dotenv from 'dotenv';
+import path from 'path';
+
+dotenv.config({ path: path.resolve(__dirname, '..', '.env') });
+
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
-import path from 'path';
-import { connectDB } from './utils/prisma';
+import { connectDB, prisma } from './utils/prisma';
 import { logger } from './utils/logger';
 import { generalLimiter } from './middleware/rate-limit.middleware';
+import { databaseUnavailableMessage, isDatabaseConnectionError } from './utils/db-errors';
 
 // ── Routes ─────────────────────────────────────────────────────────────────
 import authRoutes from './routes/auth.routes';
@@ -22,6 +26,8 @@ import notificationRoutes from './routes/notification.routes';
 import invoiceRoutes from './routes/invoice.routes';
 import signatureRoutes from './routes/signature.routes';
 import erpRoutes from './routes/erp.routes';
+import paymentRoutes from './routes/payment.routes';
+import salesOrderRoutes from './routes/sales-order.routes';
 import { syncSysproToHeliflow } from './erp/syspro/syspro-sync.service';
 import { verifyEmailTransport } from './services/email.service';
 
@@ -37,6 +43,7 @@ app.use(cors({
   origin: [
     process.env.FRONTEND_URL || 'http://localhost:5173',
     process.env.VENDOR_PORTAL_URL || 'http://localhost:5174',
+    'http://localhost:5174',
   ],
   credentials: true,
 }));
@@ -65,6 +72,8 @@ app.use('/api/approvals', approvalsRoutes);
 app.use('/api/invoices', invoiceRoutes);
 app.use('/api/signatures', signatureRoutes);
 app.use('/api/erp', erpRoutes);
+app.use('/api/payments', paymentRoutes);
+app.use('/api/sales-orders', salesOrderRoutes);
 
 // ── Health Check ────────────────────────────────────────────────────────────
 app.get('/health', (_, res) => {
@@ -75,6 +84,22 @@ app.get('/health', (_, res) => {
     timestamp: new Date().toISOString(),
     erp: process.env.ACTIVE_ERP || 'none',
   });
+});
+
+app.get('/health/db', async (_, res) => {
+  try {
+    await prisma.$queryRaw`SELECT 1`;
+    res.json({ success: true, status: 'ok', database: 'connected' });
+  } catch (err) {
+    const status = isDatabaseConnectionError(err) ? 503 : 500;
+    res.status(status).json({
+      success: false,
+      status: 'error',
+      database: 'unavailable',
+      code: status === 503 ? 'DATABASE_UNAVAILABLE' : 'DATABASE_ERROR',
+      error: status === 503 ? databaseUnavailableMessage() : 'Database health check failed',
+    });
+  }
 });
 
 // ── 404 Handler ─────────────────────────────────────────────────────────────
@@ -101,20 +126,30 @@ async function maybeSyncSysproOnStart(): Promise<void> {
   }
 }
 
-async function bootstrap() {
-  await connectDB();
+async function runStartupChecks(): Promise<void> {
+  const databaseConnected = await connectDB();
 
   await verifyEmailTransport();
   await maybeSyncSysproOnStart();
 
-  // Start the approval deadline scheduler
-  startScheduler();
+  if (databaseConnected) {
+    // Start the approval deadline scheduler only after the initial DB check passes.
+    startScheduler();
+  } else {
+    logger.warn('Approval deadline scheduler not started because the database is unavailable.');
+  }
+}
 
+async function bootstrap() {
   app.listen(PORT, () => {
     logger.info(`🚀 Heliflow API running on http://localhost:${PORT}`);
     logger.info(`📡 Active ERP: ${(process.env.ACTIVE_ERP || 'none').toUpperCase()}`);
     logger.info(`🌐 Frontend: ${process.env.FRONTEND_URL}`);
     logger.info(`🏪 Vendor Portal: ${process.env.VENDOR_PORTAL_URL}`);
+  });
+
+  runStartupChecks().catch((err) => {
+    logger.error('Startup checks failed:', err);
   });
 }
 
@@ -124,4 +159,3 @@ bootstrap().catch((err) => {
 });
 
 export default app;
-

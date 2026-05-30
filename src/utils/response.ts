@@ -35,6 +35,20 @@ export function generatePONumber(): string {
   return `PO-${ymd}-${rand}`;
 }
 
+export function generatePaymentNumber(): string {
+  const date = new Date();
+  const ymd = `${date.getFullYear()}${String(date.getMonth() + 1).padStart(2, '0')}${String(date.getDate()).padStart(2, '0')}`;
+  const rand = Math.floor(1000 + Math.random() * 9000);
+  return `PAY-${ymd}-${rand}`;
+}
+
+export function generateSONumber(): string {
+  const date = new Date();
+  const ymd = `${date.getFullYear()}${String(date.getMonth() + 1).padStart(2, '0')}${String(date.getDate()).padStart(2, '0')}`;
+  const rand = Math.floor(1000 + Math.random() * 9000);
+  return `SO-${ymd}-${rand}`;
+}
+
 export function generateTempPassword(length = 12): string {
   const chars = 'ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789!@#$%';
   return Array.from({ length }, () => chars[Math.floor(Math.random() * chars.length)]).join('');

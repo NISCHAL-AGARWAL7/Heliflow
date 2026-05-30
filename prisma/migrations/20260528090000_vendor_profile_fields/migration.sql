@@ -1,0 +1,7 @@
+-- AlterTable
+ALTER TABLE "Vendor"
+ADD COLUMN "phone" VARCHAR(30),
+ADD COLUMN "contactPerson" VARCHAR(200),
+ADD COLUMN "category" VARCHAR(100),
+ADD COLUMN "location" VARCHAR(200),
+ADD COLUMN "website" VARCHAR(200);

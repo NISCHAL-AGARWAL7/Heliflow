@@ -59,6 +59,17 @@ export async function markAllRead(req: AuthRequest, res: Response): Promise<void
   sendSuccess(res, null, 'All notifications marked as read');
 }
 
+// ─── Delete All User Notifications ─────────────────────────────────────────
+export async function deleteAllNotifications(req: AuthRequest, res: Response): Promise<void> {
+  const userId = req.user!.id;
+
+  await prisma.notification.deleteMany({
+    where: { userId },
+  });
+
+  sendSuccess(res, null, 'All notifications deleted');
+}
+
 // ─── Get Unread Count ───────────────────────────────────────────────────────
 export async function getUnreadCount(req: AuthRequest, res: Response): Promise<void> {
   const userId = req.user!.id;

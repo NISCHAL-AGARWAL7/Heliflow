@@ -1,13 +1,16 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.notifyUser = notifyUser;
+exports.notifyProcurementTeam = notifyProcurementTeam;
 exports.notifyRole = notifyRole;
 exports.notifyUsers = notifyUsers;
 exports.notifyVendor = notifyVendor;
 exports.markNotificationRead = markNotificationRead;
 exports.markAllNotificationsRead = markAllNotificationsRead;
+exports.deleteAllUserNotifications = deleteAllUserNotifications;
 exports.markVendorNotificationRead = markVendorNotificationRead;
 exports.markAllVendorNotificationsRead = markAllVendorNotificationsRead;
+exports.deleteAllVendorNotifications = deleteAllVendorNotifications;
 const prisma_1 = require("../utils/prisma");
 const sse_service_1 = require("./sse.service");
 const logger_1 = require("../utils/logger");
@@ -25,6 +28,19 @@ async function notifyUser(userId, title, message) {
     catch (err) {
         logger_1.logger.error(`Failed to notify user ${userId}: ${String(err)}`);
     }
+}
+const PROCUREMENT_NOTIFY_ROLES = [
+    'admin',
+    'Super Admin',
+    'Administrator',
+    'purchase_clerk',
+    'Procurement Manager',
+];
+/**
+ * Notify all procurement/admin roles (covers UI + API role names).
+ */
+async function notifyProcurementTeam(title, message) {
+    await Promise.all(PROCUREMENT_NOTIFY_ROLES.map((roleName) => notifyRole(roleName, title, message)));
 }
 /**
  * Create notifications for all users with a specific role + push via SSE
@@ -90,7 +106,7 @@ async function notifyVendor(vendorId, type, title, message, metadata) {
                 type,
                 title,
                 message: message || null,
-                metadata: metadata || undefined,
+                metadata: metadata ? metadata : undefined,
             },
         });
         logger_1.logger.debug(`Vendor notification created: vendor=${vendorId} type=${type}`);
@@ -112,6 +128,11 @@ async function markAllNotificationsRead(userId) {
         data: { isRead: true },
     });
 }
+async function deleteAllUserNotifications(userId) {
+    await prisma_1.prisma.notification.deleteMany({
+        where: { userId },
+    });
+}
 async function markVendorNotificationRead(notificationId) {
     await prisma_1.prisma.vendorNotification.update({
         where: { id: notificationId },
@@ -122,6 +143,11 @@ async function markAllVendorNotificationsRead(vendorId) {
     await prisma_1.prisma.vendorNotification.updateMany({
         where: { vendorId, isRead: false },
         data: { isRead: true },
+    });
+}
+async function deleteAllVendorNotifications(vendorId) {
+    await prisma_1.prisma.vendorNotification.deleteMany({
+        where: { vendorId },
     });
 }
 //# sourceMappingURL=notification.service.js.map
