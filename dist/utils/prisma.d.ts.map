@@ -1,1 +1,0 @@
-{"version":3,"file":"prisma.d.ts","sourceRoot":"","sources":["../../src/utils/prisma.ts"],"names":[],"mappings":"AAAA,OAAO,EAAE,MAAM,EAAE,YAAY,EAAE,MAAM,gBAAgB,CAAC;AAoCtD,eAAO,MAAM,MAAM,uGAAS,CAAC;AAI7B,wBAAsB,SAAS,IAAI,OAAO,CAAC,OAAO,CAAC,CAalD"}

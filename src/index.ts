@@ -41,9 +41,8 @@ const PORT = parseInt(process.env.PORT || '3000');
 app.use(helmet());
 app.use(cors({
   origin: [
-    process.env.FRONTEND_URL || 'http://localhost:5173',
-    process.env.VENDOR_PORTAL_URL || 'http://localhost:5174',
-    'http://localhost:5174',
+    'http://localhost:5173',
+    'https://famous-hotteok-fdd0af.netlify.app'
   ],
   credentials: true,
 }));
